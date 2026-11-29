@@ -263,9 +263,17 @@
 
         /* 轮播外容器 */
         .ad-slider {
+            display: grid;
+            grid-template-columns: var(--arrow-size) minmax(0, 1fr) var(--arrow-size);
+            column-gap: var(--arrow-gap);
+            align-items: center;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .ad-track {
             position: relative;
-            width: 100%;
-            height: 100%;
+            align-self: stretch;
         }
 
         /* 单个广告卡片样式 */
@@ -283,7 +291,7 @@
             border: 1px solid rgba(88, 166, 255, 0.25);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            padding: 16px;
+            padding: 12px 12px 23px;
             cursor: pointer;
             color: var(--TEXT-MAIN);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
@@ -351,12 +359,12 @@
 
         /* 标题样式 */
         .ad-title {
-            font-size: 21px;
+            font-size: clamp(16px, 9vw, 21px);
             font-weight: 800;
             color: #ffffff;
             margin-top: 16px;
             margin-bottom: auto;
-            letter-spacing: 1px;
+            letter-spacing: 0.4px;
             line-height: 1.3;
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
         }
@@ -365,13 +373,34 @@
         .ad-footer {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
             margin-top: 12px;
         }
 
+        .shop-card {
+            justify-content: center;
+        }
+
+        .shop-card .ad-title {
+            margin-block: 0;
+        }
+
+        .shop-subtitle {
+            display: block;
+            margin-top: 4px;
+            color: #397bc5;
+            font-size: 0.8em;
+            letter-spacing: 0;
+            text-shadow: none;
+        }
+
+        .shop-card .ad-footer {
+            margin-top: 16px;
+        }
+
         .ad-icon-wrapper {
-            width: 32px;
-            height: 32px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             background: rgba(88, 166, 255, 0.1);
             border: 1px solid rgba(88, 166, 255, 0.2);
@@ -405,8 +434,8 @@
         /* 底部指示器 (Dots) */
         .slider-dots {
             position: absolute;
-            bottom: 12px;
-            right: 16px;
+            bottom: 8px;
+            right: 12px;
             display: flex;
             gap: 6px;
             z-index: 10;
@@ -429,6 +458,8 @@
 
         /* 广告容器布局 */
         .ad-container {
+            --arrow-size: 24px;
+            --arrow-gap: 2px;
             display: flex;
             flex-direction: column;
             width: 100%;
@@ -439,8 +470,8 @@
         .ad-header-title {
             font-size: 11px;
             color: var(--TEXT-MUTED);
-            margin-bottom: 4px;
-            padding: 0 2px;
+            margin-bottom: 10px;
+            padding-left: calc(var(--arrow-size) + var(--arrow-gap));
             display: flex;
             align-items: center;
             gap: 6px;
@@ -448,39 +479,33 @@
             font-weight: 500;
         }
 
-        .slider-controls {
-            display: flex;
-            gap: 4px;
-            margin-left: auto;
-        }
-
         .slider-button {
             display: grid;
             place-items: center;
-            width: 28px;
-            height: 24px;
-            border: 1px solid rgba(88, 166, 255, 0.25);
-            border-radius: 5px;
-            background: rgba(88, 166, 255, 0.12);
-            color: var(--ACCENT-BLUE);
+            width: var(--arrow-size);
+            height: var(--arrow-size);
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #397bc5;
             cursor: pointer;
+            transition: background-color 0.15s ease;
         }
 
         .slider-button:hover,
         .slider-button:focus-visible {
-            border-color: var(--ACCENT-BLUE);
-            background: rgba(88, 166, 255, 0.22);
+            background: rgba(88, 166, 255, 0.17);
         }
 
         .slider-button:focus-visible {
-            outline: 2px solid var(--ACCENT-BLUE);
-            outline-offset: -2px;
+            outline: 1px solid currentColor;
+            outline-offset: -1px;
         }
 
         .slider-button::before {
             content: "";
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border: solid currentColor;
             border-width: 0 2px 2px 0;
             transform: translateX(-1px) rotate(-45deg);
@@ -502,10 +527,29 @@
             text-transform: uppercase;
         }
 
-        .ad-slider {
-            position: relative;
-            width: 100%;
-            flex: 1;
+        @media (max-width: 180px) {
+            .ad-card {
+                padding: 8px 7px 19px;
+            }
+
+            .ad-title {
+                margin-top: 0;
+                letter-spacing: 0;
+                line-height: 1.2;
+            }
+
+            .ad-footer {
+                margin-top: 6px;
+            }
+
+            .ad-desc {
+                line-height: 1.2;
+            }
+
+            .sponsored-badge,
+            .ad-icon-wrapper {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -516,52 +560,52 @@
         <div class="ad-header-title">
             <span class="ad-badge">AD</span>
             <span>我是一个广告</span>
-            <div class="slider-controls">
-                <button type="button" class="slider-button slider-prev" aria-label="上一条广告"></button>
-                <button type="button" class="slider-button slider-next" aria-label="下一条广告"></button>
-            </div>
         </div>
         <div class="ad-slider">
-            <!-- 广告位 1 (版本更新) -->
-            <a href="https://github.com/liliBestCoder/ghost-proxifier-pro/releases/tag/v1.2.2" target="_blank" class="ad-card active">
-                <span class="sponsored-badge"
-                    style="background: rgba(46, 160, 67, 0.2); color: #3fb950; border-color: rgba(46, 160, 67, 0.4);">版本更新</span>
-                <h2 class="ad-title">Ghost Pro<br><span style="color: var(--ACCENT-BLUE);">v1.2.2 更新</span></h2>
-                <div class="ad-footer">
-                    <div class="ad-icon-wrapper">
-                        <i class="fas fa-arrow-alt-circle-down"></i>
+            <button type="button" class="slider-button slider-prev" aria-label="上一条广告"></button>
+            <div class="ad-track">
+                <!-- 广告位 1 (我的小店) -->
+                <a href="https://wzyp.cn/shop/C3C5NVNK" target="_blank" class="ad-card shop-card active">
+                    <h2 class="ad-title">我的小店<span class="shop-subtitle">AI 会员与账号</span></h2>
+                    <div class="ad-footer">
+                        <div class="ad-icon-wrapper">
+                            <i class="fas fa-store" aria-hidden="true"></i>
+                        </div>
+                        <p class="ad-desc">Codex Plus 卡密<br>成品号·谷歌接码</p>
                     </div>
-                    <p class="ad-desc">查看更新说明<br>下载安装版或便携包</p>
-                </div>
-            </a>
-            <!-- 广告位 2 (QQ交流群) -->
-            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=jLD98s%2BuMM87y8zEcP6tBhrYEyCh2H9gnwigYoYoNLIjY4XqRWTFT0cmx0QDF4hT&busi_data=eyJncm91cENvZGUiOiI5NDUxMzg0MDgiLCJ0b2tlbiI6Imh0cHlaWUViTURaNXoyNklyMGI1akVIcFI5Q3ZIVEFzYktZTEQyRkUwallRck1tQ0d4SFN1d3haNmVMR0lzL3kiLCJ1aW4iOiIxODcxODE0NzQ5In0%3D&data=iw28-MBoXAQ6Pc8ThvaD6YOIC2xcOqodEkkc4rW6JgVNZWNxS5Ka8rqbOiJFZov5cN1L6atFKQwdpoHkdb34fw&svctype=4&tempid=h5_group_info"
-                target="_blank" class="ad-card">
-                <span class="sponsored-badge">官方</span>
-                <h2 class="ad-title">QQ 交流群号<br><span style="color: var(--ACCENT-BLUE);">945138408</span></h2>
-                <div class="ad-footer">
-                    <div class="ad-icon-wrapper">
-                        <i class="fab fa-qq"></i>
+                </a>
+                <!-- 广告位 2 (版本更新) -->
+                <a href="https://github.com/liliBestCoder/ghost-proxifier-pro/releases/tag/v1.2.2" target="_blank" class="ad-card">
+                    <span class="sponsored-badge"
+                        style="background: rgba(46, 160, 67, 0.2); color: #3fb950; border-color: rgba(46, 160, 67, 0.4);">版本更新</span>
+                    <h2 class="ad-title">Ghost Pro<br><span style="color: var(--ACCENT-BLUE);">v1.2.2 更新</span></h2>
+                    <div class="ad-footer">
+                        <div class="ad-icon-wrapper">
+                            <i class="fas fa-arrow-alt-circle-down"></i>
+                        </div>
+                        <p class="ad-desc">查看更新说明<br>下载安装版或便携包</p>
                     </div>
-                    <p class="ad-desc">最新版预览 · 提需求<br>欢迎加群交流与反馈</p>
-                </div>
-            </a>
-            <!-- 广告位 3 (我的小店) -->
-            <a href="https://wzyp.cn/shop/C3C5NVNK" target="_blank" class="ad-card">
-                <h2 class="ad-title">我的小店</h2>
-                <div class="ad-footer">
-                    <div class="ad-icon-wrapper">
-                        <i class="fas fa-store" aria-hidden="true"></i>
+                </a>
+                <!-- 广告位 3 (QQ交流群) -->
+                <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=jLD98s%2BuMM87y8zEcP6tBhrYEyCh2H9gnwigYoYoNLIjY4XqRWTFT0cmx0QDF4hT&busi_data=eyJncm91cENvZGUiOiI5NDUxMzg0MDgiLCJ0b2tlbiI6Imh0cHlaWUViTURaNXoyNklyMGI1akVIcFI5Q3ZIVEFzYktZTEQyRkUwallRck1tQ0d4SFN1d3haNmVMR0lzL3kiLCJ1aW4iOiIxODcxODE0NzQ5In0%3D&data=iw28-MBoXAQ6Pc8ThvaD6YOIC2xcOqodEkkc4rW6JgVNZWNxS5Ka8rqbOiJFZov5cN1L6atFKQwdpoHkdb34fw&svctype=4&tempid=h5_group_info"
+                    target="_blank" class="ad-card">
+                    <span class="sponsored-badge">官方</span>
+                    <h2 class="ad-title">QQ 交流群号<br><span style="color: var(--ACCENT-BLUE);">945138408</span></h2>
+                    <div class="ad-footer">
+                        <div class="ad-icon-wrapper">
+                            <i class="fab fa-qq"></i>
+                        </div>
+                        <p class="ad-desc">最新版预览 · 提需求<br>欢迎加群交流与反馈</p>
                     </div>
-                    <p class="ad-desc">Codex Plus 卡密<br>成品号·谷歌接码</p>
+                </a>
+                <!-- 指示器 -->
+                <div class="slider-dots">
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
                 </div>
-            </a>
-            <!-- 指示器 -->
-            <div class="slider-dots">
-                <span class="dot active"></span>
-                <span class="dot"></span>
-                <span class="dot"></span>
             </div>
+            <button type="button" class="slider-button slider-next" aria-label="下一条广告"></button>
         </div>
     </div>
 
