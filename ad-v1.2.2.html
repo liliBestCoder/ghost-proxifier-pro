@@ -439,13 +439,55 @@
         .ad-header-title {
             font-size: 11px;
             color: var(--TEXT-MUTED);
-            margin-bottom: 10px;
-            padding-left: 2px;
+            margin-bottom: 4px;
+            padding: 0 2px;
             display: flex;
             align-items: center;
             gap: 6px;
             user-select: none;
             font-weight: 500;
+        }
+
+        .slider-controls {
+            display: flex;
+            gap: 4px;
+            margin-left: auto;
+        }
+
+        .slider-button {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 24px;
+            border: 1px solid rgba(88, 166, 255, 0.25);
+            border-radius: 5px;
+            background: rgba(88, 166, 255, 0.12);
+            color: var(--ACCENT-BLUE);
+            cursor: pointer;
+        }
+
+        .slider-button:hover,
+        .slider-button:focus-visible {
+            border-color: var(--ACCENT-BLUE);
+            background: rgba(88, 166, 255, 0.22);
+        }
+
+        .slider-button:focus-visible {
+            outline: 2px solid var(--ACCENT-BLUE);
+            outline-offset: -2px;
+        }
+
+        .slider-button::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border: solid currentColor;
+            border-width: 0 2px 2px 0;
+            transform: translateX(-1px) rotate(-45deg);
+        }
+
+        .slider-prev::before {
+            transform: translateX(1px) rotate(135deg);
         }
 
         .ad-badge {
@@ -474,6 +516,10 @@
         <div class="ad-header-title">
             <span class="ad-badge">AD</span>
             <span>我是一个广告</span>
+            <div class="slider-controls">
+                <button type="button" class="slider-button slider-prev" aria-label="上一条广告"></button>
+                <button type="button" class="slider-button slider-next" aria-label="下一条广告"></button>
+            </div>
         </div>
         <div class="ad-slider">
             <!-- 广告位 1 (插件开发) -->
@@ -499,32 +545,19 @@
                     <p class="ad-desc">最新版预览 · 提需求<br>欢迎加群交流与反馈</p>
                 </div>
             </a>
-            <!-- 广告位 3 (搬瓦工) -->
-            <a href="https://bandwagonhost.com/aff.php?aff=83283" target="_blank" class="ad-card">
-                <span class="sponsored-badge">赞助商</span>
-                <h2 class="ad-title">搬瓦工 VPS<br><span style="color: var(--ACCENT-BLUE);">优质线路特惠</span></h2>
+            <!-- 广告位 3 (我的小店) -->
+            <a href="https://wzyp.cn/shop/C3C5NVNK" target="_blank" class="ad-card">
+                <h2 class="ad-title">我的小店</h2>
                 <div class="ad-footer">
                     <div class="ad-icon-wrapper">
-                        <i class="fas fa-server"></i>
+                        <i class="fas fa-store" aria-hidden="true"></i>
                     </div>
-                    <p class="ad-desc">尊享 CN2 GIA 高速线路<br>稳定靠谱 · 限量版特惠通道</p>
-                </div>
-            </a>
-            <!-- 广告位 4 (DMIT) -->
-            <a href="https://www.dmit.io/aff.php?aff=26371" target="_blank" class="ad-card">
-                <span class="sponsored-badge">特惠</span>
-                <h2 class="ad-title">DMIT 选购通道<br><span style="color: var(--ACCENT-BLUE);">顶级海外云服务器</span></h2>
-                <div class="ad-footer">
-                    <div class="ad-icon-wrapper">
-                        <i class="fas fa-globe"></i>
-                    </div>
-                    <p class="ad-desc">洛杉矶/香港/东京 Pro 系列线路<br>高速稳定 · 点击前往官网</p>
+                    <p class="ad-desc">Codex Plus 卡密<br>成品号·谷歌接码</p>
                 </div>
             </a>
             <!-- 指示器 -->
             <div class="slider-dots">
                 <span class="dot active"></span>
-                <span class="dot"></span>
                 <span class="dot"></span>
                 <span class="dot"></span>
             </div>
@@ -533,6 +566,7 @@
 
     <script>
         let currentSlide = 0;
+        let autoplayTimer;
         const slides = document.querySelectorAll('.ad-card');
         const dots = document.querySelectorAll('.dot');
 
@@ -540,19 +574,25 @@
             slides[currentSlide].classList.remove('active');
             dots[currentSlide].classList.remove('active');
 
-            currentSlide = index;
+            currentSlide = (index + slides.length) % slides.length;
 
             slides[currentSlide].classList.add('active');
             dots[currentSlide].classList.add('active');
         }
 
-        function nextSlide() {
-            let nextIndex = (currentSlide + 1) % slides.length;
-            showSlide(nextIndex);
+        function restartAutoplay() {
+            clearInterval(autoplayTimer);
+            autoplayTimer = setInterval(() => showSlide(currentSlide + 1), 5000);
         }
 
-        // 默认每隔 5 秒切换一次广告
-        setInterval(nextSlide, 5000);
+        function moveSlide(offset) {
+            showSlide(currentSlide + offset);
+            restartAutoplay();
+        }
+
+        document.querySelector('.slider-prev').addEventListener('click', () => moveSlide(-1));
+        document.querySelector('.slider-next').addEventListener('click', () => moveSlide(1));
+        restartAutoplay();
 
         // 拦截点击事件，向父级窗口发送消息以便通过外部默认浏览器打开链接
         document.addEventListener('click', function (e) {
