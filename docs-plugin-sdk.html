@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>插件开发文档 - Ghost Proxifier Pro 官方开发者中心</title>
-    <meta name="description" content="Ghost Proxifier 插件开发文档：微内核两层沙箱体系、Token stdin 握手机制、插件 API 接口速查表、GHOST_* 环境变量规范、以及 Python 生产级案例。">
+    <meta name="description" content="Ghost Proxifier 插件开发文档：微内核两层沙箱体系、Token stdin 握手机制、Target 借用租约、只写凭据保险箱（secretEnv）、插件 API 接口速查表、安全约束规范与 Python 实战案例。">
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -709,7 +709,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="docSearchInput" class="nav-search-input" placeholder="搜索文档、API接口或 GHOST_* 环境变量..." />
+            <input type="text" id="docSearchInput" class="nav-search-input" placeholder="搜索文档、API接口、secretEnv、leaseId 或 GHOST_ROUTE_*..." />
         </div>
 
         <div class="nav-right">
@@ -723,7 +723,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         <aside class="docs-sidebar" id="docsSidebar">
             <div class="sidebar-header-box">
                 <span class="sidebar-header-label">SDK 规范版本</span>
-                <span class="sidebar-header-val">Ghost Proxifier v1.2.2+</span>
+                <span class="sidebar-header-val">Ghost Proxifier v1.2.2 ~ v1.3.0+</span>
             </div>
 
             <div class="sidebar-menu-title">文档章节目录</div>
@@ -848,8 +848,8 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                         <ul class="arch-list">
                             <li>商店下载 (.gpkg) 或本地导入</li>
                             <li>开发者 Ed25519 签名 + 官方代签</li>
-                            <li>严格属主单向隔离 (Owner-Only)</li>
-                            <li>受权限组约束，高危操作 30s 二次审批</li>
+                            <li>严格属主隔离 + Target 借用租约</li>
+                            <li>只写凭据保险箱 (secretEnv) + 宿主双侧启动门禁</li>
                         </ul>
                     </div>
                 </div>
@@ -873,6 +873,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <li><strong>启动调用链路</strong>：<code>ghost_proxifier.exe</code> (主进程) ➔ <code>supervisor.cpp</code> (监督器) ➔ 启动 <code>ghost_plugin_host.exe</code> (插件宿主进程) ➔ 拉起具体插件子进程。</li>
             <li><strong>Job Object 物理绑定</strong>：<code>ghost_plugin_host.exe</code> 在启动插件时，使用 <code>CREATE_SUSPENDED</code> 挂起进程，将其加入 Windows Job Object（设置了 <code>JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE</code>），然后再 <code>ResumeThread</code>。这保证了一旦宿主退出或发生崩溃，所有插件子进程会被 Windows 内核强制一次性物理回收，<strong>绝不会在后台残留僵尸进程</strong>。</li>
             <li><strong>Low-IL 与特权剥离沙箱</strong>：外部插件默认在受限令牌（Restricted Token）与低完整性级别（Low-IL <code>S-1-16-4096</code>）下运行，受 Windows 内核的 <code>No-Write-Up</code> 策略保护。插件无法写入当前用户的中高完整性文件目录，彻底隔绝恶意代码修改宿主配置。</li>
+            <li><strong>Job 成员上报与优雅退出状态</strong>：插件处于 <code>running</code> 状态时，<code>ghost_plugin_host.exe</code> 每 500 ms 巡检该插件的 Job 成员进程列表（最多 256 项，携带 <code>pid</code> 与精确创建时间戳 <code>created</code>）并同步至主进程，用于本机代理扫描时的插件图标归属；插件优雅退出后，宿主不再附带已结束实例的成员列表，确保状态干净切换为 <code>stopped</code>。</li>
         </ul>
 
         <h3 class="sub-heading" id="sec-1-3">1.3 Token 体系与注入机制（为什么不用命令行或环境变量？）</h3>
@@ -965,13 +966,18 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                     </tr>
                     <tr>
                         <td><strong>Target 目标权限</strong></td>
-                        <td>可直接控制、启停系统中任意 Target</td>
-                        <td>只能管理自己名下的 Target；启动需用户原生弹窗审批</td>
+                        <td>可直接控制、启停系统中任意 Target；宿主侧直接放行免弹窗</td>
+                        <td>仅管理自有 Target；可另申请 <code>ghost.target.borrow.v1</code> 以匿名 <code>leaseId</code> 临时借用宿主目标。插件启动与宿主侧入口启动均走同一套精确配置审批门禁；严禁开启开机自启 (<code>autoLaunch</code>)</td>
                     </tr>
                     <tr>
                         <td><strong>Upstream 节点权限</strong></td>
                         <td>自由调度全局节点</td>
-                        <td>只能 CRUD 属于自己的节点；节点账密明文恒被脱敏为 <code>******</code></td>
+                        <td>只能 CRUD 属于自己的节点；节点密码由 <code>NT SERVICE\GhostProxifier</code> 加密落盘（<code>gcm:v1:...</code>），查询时恒被脱敏为 <code>******</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>敏感凭据注入 (v1.3.0+)</strong></td>
+                        <td>天然支持只写凭据保险箱与 <code>secretEnv</code></td>
+                        <td>申请 <code>ghost.secret_env.v1</code> 后可使用只写加密保险箱（<code>secretId</code>），按 Target 与目标 <code>.exe</code> SHA-256 绑定注入，子进程自动剥离不可继承</td>
                     </tr>
                     <tr>
                         <td><strong>外网出网权限</strong></td>
@@ -981,12 +987,12 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                     <tr>
                         <td><strong>生命周期</strong></td>
                         <td>随 Ghost 主程序升级，不可删除（仅可禁用）</td>
-                        <td>独立生命周期，用户可随时安装、升级、卸载</td>
+                        <td>独立生命周期；禁用/卸载/撤销权限时自动收回全部借用租约并清理 <code>secretEnv</code> 绑定（卸载同时清空保险箱）</td>
                     </tr>
                     <tr>
                         <td><strong>最低版本要求</strong></td>
                         <td>随主程序发行</td>
-                        <td>依赖版本化权限组，<strong>最低需 Ghost Proxifier 1.2.2 或更高</strong></td>
+                        <td>基础 v1 权限组需 <strong>&gt;= 1.2.2</strong>；使用 Target 借用（<code>ghost.target.borrow.v1</code>）或凭据保险箱（<code>ghost.secret_env.v1</code>）需 <strong>&gt;= 1.3.0</strong></td>
                     </tr>
                 </tbody>
             </table>
@@ -1003,7 +1009,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <div class="reason-card">
                 <div class="reason-icon">🛡️</div>
                 <div class="reason-title">2. 企业安全审计与凭据保护</div>
-                <div class="reason-desc">外部沙箱插件受“凭据只写不读”约束，读取节点时密码恒被强行掩码为 <code>******</code>，彻底封死脚本窃取企业代理账密的可能；拉进程、建隧道等动作均有审计日志与原生人工审批。</div>
+                <div class="reason-desc">外部沙箱插件受“凭据只写不读”约束：节点密码与插件凭据均由 Windows 安全服务 <code>NT SERVICE\GhostProxifier</code> 加密封装（AES-256-GCM），读取时绝不返回明文；<code>secretEnv</code> 按目标程序 SHA-256 精确签发且禁止子进程继承，配合高危操作人工审批与审计日志，彻底杜绝凭据泄漏。</div>
             </div>
             <div class="reason-card">
                 <div class="reason-icon">⚡</div>
@@ -1032,7 +1038,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             
         <div class="doc-badge-pill">WebView2 与跨源安全</div>
         <h2 class="section-title">嵌入式 UI (Embedded UI) 运行与集成规范</h2>
-        <p class="section-lead">当插件在 <code>manifest.json</code> 中配置 <code>"ui": { "embedded": true }</code> 时，Ghost Proxifier 支持在主界面的插件卡片中通过 <code>&lt;iframe&gt;</code> 嵌入插件自己的可视化前端页面。</p>
+        <p class="section-lead">当插件在 <code>manifest.json</code> 中配置 <code>"ui": { "embedded": true }</code> 时，Ghost Proxifier 不仅在「插件中心」卡片中通过 <code>&lt;iframe&gt;</code> 嵌入插件界面，还支持在「应用管理」主工作台的<strong>底部可折叠插件抽屉与悬浮弹窗</strong>中直接展开使用。</p>
 
         <!-- Visual UI Architecture -->
         <div class="ui-arch-diagram">
@@ -1044,11 +1050,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                     <span class="ui-arch-host-title">Ghost Proxifier 主界面 (WebView2)</span>
                 </div>
                 <div class="ui-arch-panel">
-                    <div class="ui-panel-lbl">插件管理卡片面板</div>
+                    <div class="ui-panel-lbl">插件中心卡片面板 / 应用管理底部插件抽屉与非模态悬浮弹窗（默认 420×480）</div>
                     <div class="ui-iframe-box">
-                        <div class="ui-iframe-tag">&lt;iframe src="http://127.0.0.1:&lt;动态分配端口 0&gt;/..."&gt;</div>
+                        <div class="ui-iframe-tag">&lt;iframe name="ghost-plugin-&lt;port&gt;" src="http://127.0.0.1:&lt;动态分配端口 0&gt;/..."&gt;</div>
                         <div class="ui-iframe-content">
-                            <span>插件前端交互面板（React / Vue / 原生 Web）</span>
+                            <span>插件前端交互面板（React / Vue / 原生 Web，建议兼容 ~420px 窄窗响应式布局）</span>
                         </div>
                     </div>
                 </div>
@@ -1086,6 +1092,12 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <div class="ui-spec-num">04</div>
                 <h4 class="ui-spec-title">CSP 与 DNS Rebinding 防护</h4>
                 <p class="ui-spec-desc">插件本地 HTTP 服务的静态资源应配置 <code>Content-Security-Policy</code>，设置 <code>frame-ancestors http://127.0.0.1:23551</code>（取自握手中的 <code>apiBase</code>），防止未授权网页嵌入面板；同时严格校验请求的 <code>Host</code> 头是否等于 <code>127.0.0.1:&lt;port&gt;</code>。</p>
+            </div>
+
+            <div class="ui-spec-card" style="grid-column: 1 / -1;">
+                <div class="ui-spec-num">05</div>
+                <h4 class="ui-spec-title">底部插件抽屉与悬浮窗适配（v1.3.0 新增）</h4>
+                <p class="ui-spec-desc">应用管理页（<code>index.html</code>）底部新增可折叠与可拖拽高度的<strong>插件抽屉</strong>，用户点击运行中的插件即可打开非模态悬浮窗口（默认 <code>420×480px</code>，支持拖拽移动与多窗并行），与插件中心页面共享完全一致的 <code>isLoopbackUiUrl</code> 校验与 <code>name="ghost-plugin-&lt;port&gt;"</code> 帧隔离策略。无需修改 <code>manifest.json</code>，但强烈建议插件前端做好 <strong>380~420px 窄宽自适应布局</strong>，且不要依赖固定父容器高度。</p>
             </div>
         </div>
         
@@ -1130,7 +1142,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <div class="flow-step-num">2</div>
                 <div class="flow-step-content">
                     <div class="flow-step-title">用户授权 (User Consent)</div>
-                    <div class="flow-step-desc">安装或启用插件时，系统弹出原生卡片逐项确认。<br><span class="doc-badge badge-amber" style="margin-top: 4px;">针对 Data 流量捕获与 Egress 出网权限会有高危警告</span></div>
+                    <div class="flow-step-desc">安装或启用插件时，系统弹出原生卡片逐项确认。<br><span class="doc-badge badge-amber" style="margin-top: 4px;">针对 Data 流量捕获、Egress 出网、Target 借用与只写凭据保险箱权限会有高危提示</span></div>
                 </div>
             </div>
 
@@ -1163,19 +1175,20 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
 
         <div class="callout-card callout-warning" style="margin-top: 24px;">
-            <div class="callout-badge">⚠️ 高危动作运行时二次审批 (Runtime Approval) 核心机制</div>
+            <div class="callout-badge">⚠️ 高危动作运行时二次审批 (Runtime Approval) 与宿主双侧门禁机制</div>
             <div class="callout-body">
                 <ol class="callout-list">
-                    <li><strong>受控命令范围</strong>：针对 <code>plugin.target.launch</code>（启动目标）、<code>plugin.upstream.create</code>（新建节点）、<code>plugin.tunnel.connect</code>（发起代理隧道）等高敏感动作，即使清单已声明权限，首次触发时仍会触发系统原生确认弹窗让用户核对执行快照。</li>
-                    <li><strong>30 秒等待超时</strong>：系统等待用户人工决策的超时时间上限为 <strong>30 秒 (<code>kApprovalTimeoutSec = 30</code>)</strong>。若点击“拒绝”，API 立即返回 <code>approval_denied</code>；超时未操作，自动撤销并返回 <code>approval_timeout</code>。</li>
-                    <li><strong>并发限制</strong>：每个插件同一时刻仅允许存在 <strong>1 个在途审批请求 (<code>kMaxPluginApprovals = 1</code>)</strong>。并发发起高危操作将直接返回 <code>busy</code> 或 <code>rate_limited</code>。</li>
-                    <li><strong>客户端超时配置黄金法则</strong>：<strong style="color: #fbbf24;">插件在调用上述三类高敏接口时，HTTP 客户端请求超时（Timeout）必须设置为 35~40 秒以上！</strong> 若误用常规的 5 秒超时，将导致在用户还未来得及点击确认时，客户端就因套接字超时而提前断开并抛出异常。</li>
+                    <li><strong>受控命令范围</strong>：针对 <code>plugin.target.launch</code>（启动自有或借用目标）、<code>plugin.target.borrow</code>（申请借用宿主目标）、<code>plugin.upstream.create</code>（新建节点）、<code>plugin.tunnel.connect</code>（发起代理隧道）四类高敏感动作，即使清单已声明权限，触发时仍会弹出原生确认弹窗让用户核对执行快照与插件来源徽章（<code>builtin</code> / <code>registry</code> / <code>local</code>）。其中 <strong><code>target.borrow</code> 每次均需用户手动选定目标，绝不记住或自动放行</strong>。</li>
+                    <li><strong>30 秒等待超时与返回错误码</strong>：系统等待用户人工决策的上限为 <strong>30 秒 (<code>kApprovalTimeoutSec = 30</code>)</strong>。用户点击拒绝返回 <code>user_denied</code>；超时未操作自动撤销并返回 <code>approval_timeout</code>；并发发起审批返回 <code>rate_limited</code>（每插件同一时刻仅允许 <strong>1 个在途审批请求</strong>，<code>kMaxPluginApprovals = 1</code>）。</li>
+                    <li><strong>精确启动指纹与宿主双侧共享信任 (TrustKey)</strong>：启动审批的“记住此决定”绑定完整启动配置哈希（<code>target.launch:v2:&lt;sha256&gt;</code>，覆盖 <code>path</code>、<code>args</code>、展开冻结后的 <code>env</code>、<code>proxyNodeId</code>、<code>dnsMode</code>、节点信息以及 <code>secretEnv</code> 的 <code>key / allowedExe / exeSha256 / secretId</code> 元数据），<strong>任意字段或目标程序 SHA-256 变更即立刻失效重审</strong>。非内置插件创建的 Target 无论由插件调用 <code>launch</code> 还是由用户从宿主卡片/卡片组/系统托盘/升级重拉入口启动，均执行同一套门禁并共享信任键（非交互入口遇到未记住的目标时跳过或唤起主界面确认，绝不静默拉起）。</li>
+                    <li><strong>审批详情仅限宿主会话</strong>：<code>PluginApproval</code> 事件的 <code>summary</code>、<code>details</code> 及借用详情仅向宿主 UI 会话投递，绝不进入插件 SSE 事件流，防止其他插件窥探启动环境或目标路径。</li>
+                    <li><strong>客户端超时配置黄金法则</strong>：<strong style="color: #fbbf24;">插件调用 <code>targets/launch</code>、<code>targets/borrow</code>、<code>upstream/create</code>、<code>tunnel/connect</code> 时，HTTP 客户端 Timeout 必须设置为 35~40 秒以上！</strong> 若误用常规 5 秒超时，将在用户确认前提前断开。</li>
                 </ol>
             </div>
         </div>
 
         <h3 class="sub-heading">2.2 多版本权限组与 API 命令映射表</h3>
-        <p class="doc-p">Ghost Proxifier 自 1.2.2 起引入版本化权限组，网关默认拒绝一切未在对应包中声明的底层命令：</p>
+        <p class="doc-p">Ghost Proxifier 自 1.2.2 起引入版本化权限组（现已包含 18 个已知权限名，含 9 个 v1 标准权限组），网关默认拒绝一切未在对应包中声明的底层命令：</p>
 
         <h4 style="margin: 20px 0 10px 0; color: #fff; font-size: 1rem;">1. v1 标准权限组（官方推荐）</h4>
         <div class="table-wrapper">
@@ -1183,9 +1196,9 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <thead>
                     <tr>
                         <th style="width: 20%;">权限组名称</th>
-                        <th style="width: 28%;">放行的底层命令</th>
-                        <th style="width: 32%;">允许调用的核心 API 路径</th>
-                        <th style="width: 20%;">敏感度说明</th>
+                        <th style="width: 26%;">放行的底层命令</th>
+                        <th style="width: 31%;">允许调用的核心 API 路径</th>
+                        <th style="width: 23%;">敏感度与最低版本</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1193,43 +1206,55 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                         <td><code>ghost.target.v1</code></td>
                         <td><code>plugin.target.create<br>plugin.target.update<br>plugin.target.list<br>plugin.target.launch<br>plugin.target.stop<br>plugin.target.remove</code></td>
                         <td><code>POST /api/plugin/v1/targets/create<br>POST /api/plugin/v1/targets/update<br>GET /api/plugin/v1/targets/list<br>POST /api/plugin/v1/targets/launch<br>POST /api/plugin/v1/targets/stop<br>POST /api/plugin/v1/targets/remove</code></td>
-                        <td><span class="doc-badge badge-amber">高敏感</span><br>管理受控目标，启动需 30s 审批</td>
+                        <td><span class="doc-badge badge-amber">高敏感</span> <span class="doc-badge badge-slate">v1.2.2+</span><br>管理自身名下受控目标；启动需 30s 审批精确快照</td>
+                    </tr>
+                    <tr>
+                        <td><code>ghost.target.borrow.v1</code></td>
+                        <td><code>plugin.target.borrow<br>plugin.target.return</code></td>
+                        <td><code>POST /api/plugin/v1/targets/borrow<br>POST /api/plugin/v1/targets/return</code></td>
+                        <td><span class="doc-badge badge-amber">高敏感</span> <span class="doc-badge badge-cyan">v1.3.0+</span><br>申请临时借用用户选定的宿主目标（需 <code>--min-app-version 1.3.0</code>；配合 <code>ghost.target.v1</code> 与 <code>leaseId</code> 调 <code>update</code>/<code>launch</code>/<code>stop</code>）</td>
+                    </tr>
+                    <tr>
+                        <td><code>ghost.secret_env.v1</code></td>
+                        <td><code>plugin.secret.put<br>plugin.secret.list<br>plugin.secret.delete</code></td>
+                        <td><code>POST /api/plugin/v1/secrets/put<br>GET /api/plugin/v1/secrets/list<br>POST /api/plugin/v1/secrets/delete</code></td>
+                        <td><span class="doc-badge badge-red">高敏感</span> <span class="doc-badge badge-cyan">v1.3.0+</span><br>只写加密凭据保险箱（需 <code>--min-app-version 1.3.0</code> 与 Watchdog 安全服务）；配合 <code>ghost.target.v1</code> 绑定 <code>secretEnv</code></td>
                     </tr>
                     <tr>
                         <td><code>ghost.upstream.v1</code></td>
                         <td><code>plugin.upstream.create<br>plugin.upstream.list<br>plugin.upstream.delete</code></td>
                         <td><code>POST /api/plugin/v1/upstream/create<br>GET /api/plugin/v1/upstream/list<br>POST /api/plugin/v1/upstream/delete</code></td>
-                        <td><span class="doc-badge badge-amber">高敏感</span><br>增删节点，账密恒脱敏，创建需审批</td>
+                        <td><span class="doc-badge badge-amber">高敏感</span> <span class="doc-badge badge-slate">v1.2.2+</span><br>增删专用节点，密码加密落盘且查询恒脱敏，创建需审批</td>
                     </tr>
                     <tr>
                         <td><code>ghost.egress.v1</code></td>
                         <td><code>plugin.tunnel.connect</code></td>
                         <td><code>POST /api/plugin/v1/tunnel/connect</code></td>
-                        <td><span class="doc-badge badge-red">极高敏感</span><br>代理隧道出网，仅限原生 x64 可执行程序</td>
+                        <td><span class="doc-badge badge-red">极高敏感</span> <span class="doc-badge badge-slate">v1.2.2+</span><br>代理隧道出网（原生 x64 可执行程序）或为 Target 绑定授权节点</td>
                     </tr>
                     <tr>
                         <td><code>ghost.stats.v1</code></td>
                         <td><code>plugin.stats.overview<br>plugin.stats.latencies</code></td>
                         <td><code>GET /api/plugin/v1/stats/overview<br>GET /api/plugin/v1/stats/latencies</code></td>
-                        <td><span class="doc-badge badge-green">低敏感</span><br>流量监控与延迟，剔除 env</td>
+                        <td><span class="doc-badge badge-green">低敏感</span> <span class="doc-badge badge-slate">v1.2.2+</span><br>流量监控与延迟，强制剥离 <code>env</code> 与 <code>args</code></td>
                     </tr>
                     <tr>
                         <td><code>ghost.events.v1</code></td>
                         <td><code>events.stream</code></td>
                         <td><code>GET /api/plugin/v1/events/stream<br>GET /events?after=&lt;seq&gt;</code></td>
-                        <td><span class="doc-badge badge-blue">中敏感</span><br>订阅实时 SSE，默认仅控制面事件</td>
+                        <td><span class="doc-badge badge-blue">中敏感</span> <span class="doc-badge badge-slate">v1.2.2+</span><br>订阅实时 SSE，默认仅控制面事件（不含审批详情）</td>
                     </tr>
                     <tr>
                         <td><code>ghost.ui.v1</code></td>
                         <td><code>plugin.ui.toast</code></td>
                         <td><code>POST /api/plugin/v1/ui/toast</code></td>
-                        <td><span class="doc-badge badge-green">低敏感</span><br>发送纯文本 Toast 通知</td>
+                        <td><span class="doc-badge badge-green">低敏感</span> <span class="doc-badge badge-slate">v1.2.2+</span><br>发送纯文本 Toast 通知</td>
                     </tr>
                     <tr>
                         <td><code>ghost.log.v1</code></td>
                         <td><code>plugin.log.ingest</code></td>
                         <td><code>POST /api/plugin/v1/log/ingest</code></td>
-                        <td><span class="doc-badge badge-green">低敏感</span><br>写入主日志，打标 src=Plugin</td>
+                        <td><span class="doc-badge badge-green">低敏感</span> <span class="doc-badge badge-slate">v1.2.2+</span><br>写入主日志，打标 <code>src=Plugin</code></td>
                     </tr>
                 </tbody>
             </table>
@@ -1251,7 +1276,13 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                         <td><code>ghost.api.v1</code></td>
                         <td>只读聚合包 (config/stats/latencies)</td>
                         <td><code>/config</code>, <code>/process-stats</code>, <code>/latencies</code></td>
-                        <td><span class="doc-badge badge-slate">只读兼容</span> 早期监控接口</td>
+                        <td><span class="doc-badge badge-slate">只读兼容</span> v1.2.2+ 早期监控接口</td>
+                    </tr>
+                    <tr>
+                        <td><code>ghost.egress</code> / <code>upstream.connect</code></td>
+                        <td><code>upstream.list</code>, <code>upstream.tunnel</code></td>
+                        <td><code>/api/upstream/list</code>, <code>/api/upstream/tunnel</code></td>
+                        <td><span class="doc-badge badge-red">极高敏感</span> 早期代理出网别名（v1.2.1+/v1.2.2+）</td>
                     </tr>
                     <tr>
                         <td><code>events.read.data</code></td>
@@ -1264,6 +1295,12 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                         <td><code>events.stream</code> (仅控制面)</td>
                         <td><code>GET /events?after=&lt;seq&gt;</code></td>
                         <td><span class="doc-badge badge-blue">中敏感</span> 仅控制面事件</td>
+                    </tr>
+                    <tr>
+                        <td><code>stats.read</code> / <code>config.read</code> / <code>log.write</code> / <code>plugin.assets</code></td>
+                        <td>细粒度单功能命令</td>
+                        <td><code>/process-stats</code>, <code>/config</code>, <code>/api/log/ingest</code> 等</td>
+                        <td><span class="doc-badge badge-slate">细粒度兼容</span> v1.2.0+ 基础权限</td>
                     </tr>
                 </tbody>
             </table>
@@ -1304,7 +1341,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 </div>
                 <div class="api-g-item">
                     <span class="g-lbl">请求与响应格式:</span>
-                    <span class="g-val">固定 <code>Content-Type: application/json; charset=utf-8</code></span>
+                    <span class="g-val">固定 <code>Content-Type: application/json; charset=utf-8</code>；网关拒绝返回 HTTP 401/403/405/429，业务错误返回 <code>{"status":"error","error":"&lt;code&gt;"}</code>，客户端应始终校验 <code>status === "ok"</code></span>
                 </div>
                 <div class="api-g-item">
                     <span class="g-lbl">速率限制 (Rate Limit):</span>
@@ -1316,11 +1353,13 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         <div class="api-nav-pills">
             <span class="api-nav-lbl">接口分类直达:</span>
             <a href="#cat-target-api-目标进程管理" class="api-pill-btn">Target API (6)</a>
+            <a href="#cat-target-borrowing-目标借用租约" class="api-pill-btn" style="border-color: rgba(168, 85, 247, 0.4); color: #c084fc;">Target 借用 (2 · v1.3.0+)</a>
+            <a href="#cat-secret-vault-凭据保险箱" class="api-pill-btn" style="border-color: rgba(16, 185, 129, 0.45); color: #34d399;">Secret Vault (3 · v1.3.0+)</a>
             <a href="#cat-upstream-api-上游节点管理" class="api-pill-btn">Upstream API (3)</a>
             <a href="#cat-egress-api-代理出网隧道" class="api-pill-btn">Egress API (1)</a>
             <a href="#cat-ui-log-stats-交互与监控-api" class="api-pill-btn">UI / Log / Stats API (4)</a>
             <a href="#cat-events-stream-实时事件流-api" class="api-pill-btn">Events Stream API (1)</a>
-            <a href="#ghost-env-spec" class="api-pill-btn" style="border-color: rgba(0, 242, 255, 0.4); color: #00f2ff;">⚙️ GHOST_* 环境变量规范</a>
+            <a href="#ghost-env-spec" class="api-pill-btn" style="border-color: rgba(0, 242, 255, 0.4); color: #00f2ff;">⚙️ 参数 / Env / 路由安全规范</a>
         </div>
 
         
@@ -1329,9 +1368,9 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
         
             <div class="api-note-box" style="margin-bottom: 20px;">
-                <span class="note-icon">ℹ️</span>
+                <span class="note-icon">🛡️</span>
                 <div class="note-text">
-                    目标进程在创建与启动时，其 <code>env</code> 字典不仅支持自定义环境变量，更支持 Ghost 内核专有的 <strong><code>GHOST_*</code> 环境变量块</strong> 进行代理重载、DNS 加密与分流控制。<a href="#ghost-env-spec" class="doc-link" style="color: #00f2ff; font-weight: 600; margin-left: 6px;">直达 GHOST_* 枚举规范表 ↓</a>
+                    <strong>安全红线与参数约束（同时适用于自有目标与借用目标）</strong>：<code>exePath</code> 禁止引号/换行/尾随点空格/NTFS ADS；<code>args</code> 受危险开关黑名单与解释器/LOLBins 限制；<code>env</code> 仅放行普通业务变量、<strong>6 个目录模板</strong>（<code>%TEMP%</code> 等）以及 <strong>3 个分流路由键</strong>（<code>GHOST_ROUTE_PROCESS</code> / <code>GHOST_ROUTE_DOMAIN</code> / <code>GHOST_ROUTE_DEFAULT</code>），<strong>其余所有 <code>GHOST_*</code> 内部变量与注入类危险键一律拦截</strong>；所有插件目标均禁止 <code>autoLaunch: true</code>。<a href="#ghost-env-spec" class="doc-link" style="color: #00f2ff; font-weight: 600; margin-left: 6px;">查看完整安全规则与路由规范 ↓</a>
                 </div>
             </div>
             
@@ -1390,8 +1429,8 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <tr>
                 <td><code class="param-name">name</code></td>
                 <td><span class="param-type">string</span></td>
-                <td><span class="req-yes">必填</span></td>
-                <td>-</td>
+                <td><span class="req-no">选填</span></td>
+                <td>路径名</td>
                 <td>目标进程显示别名（展示在监控与卡片列表中）</td>
             </tr>
             
@@ -1400,15 +1439,15 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-yes">必填</span></td>
                 <td>-</td>
-                <td>目标可执行文件的绝对物理路径（例如 <code>C:\Program Files\MyTool\scraper.exe</code>）</td>
+                <td>目标可执行文件路径（最多 4096 字节；禁止引号、换行、NUL、路径段尾随 <code>.</code>/空格及 NTFS ADS 非盘符 <code>:</code>）</td>
             </tr>
             
             <tr>
                 <td><code class="param-name">args</code></td>
-                <td><span class="param-type">array&lt;string&gt;</span></td>
+                <td><span class="param-type">string | array&lt;string&gt;</span></td>
                 <td><span class="req-no">选填</span></td>
-                <td><code>[]</code></td>
-                <td>进程启动参数列表数组</td>
+                <td><code>""</code></td>
+                <td>进程启动参数（字符串或最多 128 项数组，序列化总长上限 8192 字节，按 Win32 <code>ArgvQuote</code> 编码；受危险开关黑名单与解释器/LOLBins 规则约束）</td>
             </tr>
             
             <tr>
@@ -1416,15 +1455,15 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td><code>&quot;direct&quot;</code></td>
-                <td>绑定的代理上游节点 ID。<code>"direct"</code> 为本地直连，指定节点需拥有出网授权</td>
+                <td>绑定的代理上游节点 ID。<code>"direct"</code> 为本地直连；指定节点需同时拥有 <code>ghost.egress.v1</code> 且在 <code>grantedUpstreams</code> 内</td>
             </tr>
             
             <tr>
                 <td><code class="param-name">dnsMode</code></td>
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-no">选填</span></td>
-                <td><code>&quot;dot&quot;</code></td>
-                <td>DNS 策略模式。可选 <code>"system"</code> (系统默认)、<code>"dot"</code> (DNS-over-TLS 强加密) 或 <code>"strict"</code> (严格防泄漏防污染)</td>
+                <td><code>&quot;system&quot;</code></td>
+                <td>DNS 策略模式，仅支持 <code>"system"</code>（系统默认）或 <code>"dot"</code>（经代理隧道的 DNS-over-TCP，受全局严格模式防泄漏保护）</td>
             </tr>
             
             <tr>
@@ -1432,7 +1471,15 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">object</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td><code>{}</code></td>
-                <td>注入到目标进程的环境变量键值对映射。支持自定义业务变量（如 <code>APP_ENV=production</code>），同时 Ghost 核心原生识别并解析内置的 <strong><code>GHOST_*</code> 专有环境变量枚举</strong>（如 <code>GHOST_PROXY_TYPE</code>、<code>GHOST_DNS_MODE</code>、<code>GHOST_STRICT</code> 等，用于动态控制代理出口、DNS 防泄漏与分流，详见下方专有规范表）。</td>
+                <td>注入目标进程的环境变量字典（最多 64 项、键 ≤ 256B、值 ≤ 16384B）。支持业务变量、6 个目录模板（<code>%TEMP%</code>/<code>%LOCALAPPDATA%</code> 等）及 3 个 <code>GHOST_ROUTE_*</code> 路由变量；危险注入键及其他 <code>GHOST_*</code> 内部变量将被拒绝。详见 <a href="#ghost-env-spec" class="doc-link" style="color: #00f2ff;">安全规范表 ↓</a></td>
+            </tr>
+
+            <tr>
+                <td><code class="param-name">secretEnv</code></td>
+                <td><span class="param-type">array&lt;object&gt;</span></td>
+                <td><span class="req-no">选填</span></td>
+                <td><code>[]</code></td>
+                <td><strong>v1.3.0+（需同时拥有 <code>ghost.secret_env.v1</code>）</strong>：绑定只写保险箱凭据的数组（最多 32 项）。每项为 <code>{"key","secretId","exePath"?}</code>，创建时不支持删除项；<code>exePath</code> 省略时默认绑定目标自身可执行文件的 SHA-256。详见 <a href="#cat-secret-vault-凭据保险箱" class="doc-link" style="color: #34d399;">Secret Vault API ↓</a></td>
             </tr>
             </tbody>
             </table>
@@ -1485,14 +1532,38 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <tbody>
             <tr>
                 <td><code class="err-code">permission_denied</code></td>
-                <td><span class="err-status">403</span></td>
-                <td>未声明 ghost.target.v1 权限，或绑定了未授权的代理出口节点</td>
+                <td><span class="err-status">403 / JSON</span></td>
+                <td>未声明 <code>ghost.target.v1</code>、使用了未授权的代理节点，或提交 <code>secretEnv</code> 时缺少 <code>ghost.secret_env.v1</code></td>
             </tr>
             
             <tr>
-                <td><code class="err-code">invalid_path</code></td>
-                <td><span class="err-status">400</span></td>
-                <td>exePath 路径格式不合法或目标文件不存在于本机</td>
+                <td><code class="err-code">missing_exe_path / invalid_exe_path</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>缺少 <code>exePath</code>，或路径含引号/换行/NUL/尾随点空格/NTFS ADS</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">invalid_args / dangerous_args_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>参数格式超限，或命中危险开关黑名单/解释器及 LOLBins 参数禁令</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">invalid_env / dangerous_env_denied / invalid_routing</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>环境变量超限、命中危险键/非白名单 <code>%VAR%</code> 模板，或 <code>GHOST_ROUTE_*</code> 语法非法</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">invalid_secret_env / secret_not_found / broker_service_required</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td><code>secretEnv</code> 格式非法、凭据不存在、目标 exe 不满足本地固定盘/哈希预算，或 Watchdog 安全服务未运行</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">upstream_not_found / target_save_failed / broker_sync_failed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>指定的上游节点不存在，或保存目标配置 / 同步 <code>secretEnv</code> 至安全服务失败（已自动回滚）</td>
             </tr>
             
             <tr>
@@ -1524,11 +1595,14 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         <pre><code id="code_1" class="language-json">{
   <span class="tok-key">&quot;name&quot;</span>: <span class="tok-str">&quot;自动化采集器&quot;</span>,
   <span class="tok-key">&quot;exePath&quot;</span>: <span class="tok-str">&quot;C:\\Program Files\\MyTool\\scraper.exe&quot;</span>,
-  <span class="tok-key">&quot;args&quot;</span>: [&quot;--port&quot;, &quot;<span class="tok-val">8080</span>&quot;, &quot;--silent&quot;],
+  <span class="tok-key">&quot;args&quot;</span>: [<span class="tok-str">&quot;--port&quot;</span>, <span class="tok-str">&quot;8080&quot;</span>, <span class="tok-str">&quot;--silent&quot;</span>],
   <span class="tok-key">&quot;proxyNodeId&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>,
   <span class="tok-key">&quot;dnsMode&quot;</span>: <span class="tok-str">&quot;dot&quot;</span>,
   <span class="tok-key">&quot;env&quot;</span>: {
-    <span class="tok-key">&quot;APP_ENV&quot;</span>: <span class="tok-str">&quot;production&quot;</span>
+    <span class="tok-key">&quot;APP_ENV&quot;</span>: <span class="tok-str">&quot;production&quot;</span>,
+    <span class="tok-key">&quot;APP_CACHE_DIR&quot;</span>: <span class="tok-str">&quot;%LOCALAPPDATA%\\MyTool\\cache&quot;</span>,
+    <span class="tok-key">&quot;GHOST_ROUTE_DOMAIN&quot;</span>: <span class="tok-str">&quot;*.example.com=upstream;*.internal=direct&quot;</span>,
+    <span class="tok-key">&quot;GHOST_ROUTE_DEFAULT&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>
   }
 }</code></pre>
     </div>
@@ -1578,7 +1652,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
 
         <div class="api-card-body">
-            <p class="api-desc">热更新现有目标的别名、节点绑定、DNS 模式或环境变量。注意：严禁热修改 <code>exePath</code> 和 <code>args</code>；如需更换执行文件或启动参数，必须先调用 <code>remove</code> 删除后再重新 <code>create</code>。</p>
+            <p class="api-desc">更新现有自有目标的 <code>name</code>、<code>proxyNodeId</code>、<code>dnsMode</code>、<code>args</code>、<code>env</code> 与 <code>secretEnv</code>（v1.3.0+）。<code>args</code>、<code>env</code> 与 <code>secretEnv</code> 在下次启动时生效；无法修改 <code>exePath</code>（更换执行文件需先 <code>remove</code> 再 <code>create</code>）。提交允许列表之外的字段（如 <code>exePath</code>/<code>path</code>/<code>owner</code>）返回 <code>update_field_denied</code>；禁止设置 <code>autoLaunch: true</code>（返回 <code>plugin_target_auto_launch_denied</code>）。</p>
+            <div class="api-note-box">
+                <span class="note-icon">🔗</span>
+                <div class="note-text"><strong>借用目标模式（<code>leaseId</code>）</strong>：若需修改通过 <code>targets/borrow</code> 借用的宿主目标，请改传 <code>leaseId</code>（替代 <code>targetId</code>，需同时具备 <code>ghost.target.borrow.v1</code> 与 <code>ghost.target.v1</code>）。借用模式下仅允许提交 <code>proxyNodeId</code>、<code>dnsMode</code>、<code>args</code>、<code>env</code>、<code>routing</code> 及 <code>secretEnv</code> 六个可选字段，提交 <code>targetId</code>/<code>id</code>/<code>name</code>/<code>path</code>/<code>owner</code>/<code>autoLaunch</code> 等其他字段返回 <code>lease_field_denied</code>。</div>
+            </div>
             
 
             <div class="api-meta-strip">
@@ -1613,9 +1691,17 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <tr>
                 <td><code class="param-name">targetId</code></td>
                 <td><span class="param-type">string (UUID)</span></td>
-                <td><span class="req-yes">必填</span></td>
+                <td><span class="req-yes">二选一</span></td>
                 <td>-</td>
-                <td>待更新的目标进程 ID</td>
+                <td>自有目标 ID（也兼容 <code>id</code>）；操作借用目标时请改传 <code>leaseId</code>（不可混传）</td>
+            </tr>
+
+            <tr>
+                <td><code class="param-name">leaseId</code></td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="req-yes">二选一</span></td>
+                <td>-</td>
+                <td>借用租约标识（需 <code>ghost.target.borrow.v1</code>）；使用该字段时仅允许改网络路由、<code>args</code>、<code>env</code>、<code>routing</code>、<code>secretEnv</code></td>
             </tr>
             
             <tr>
@@ -1623,7 +1709,15 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td>-</td>
-                <td>新的目标显示别名</td>
+                <td>新的目标显示别名（仅自有目标可用，借用目标禁止改名）</td>
+            </tr>
+
+            <tr>
+                <td><code class="param-name">args</code></td>
+                <td><span class="param-type">string | array&lt;string&gt;</span></td>
+                <td><span class="req-no">选填</span></td>
+                <td>-</td>
+                <td>更新启动参数（下次启动生效，支持数组按 <code>ArgvQuote</code> 编码，受黑名单与解释器规则校验）</td>
             </tr>
             
             <tr>
@@ -1631,7 +1725,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td>-</td>
-                <td>新的上游节点 ID（更改出口路由）</td>
+                <td>新的上游节点 ID（修改非直连节点时仍需具备当前与目标节点的出网授权）</td>
             </tr>
             
             <tr>
@@ -1639,7 +1733,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td>-</td>
-                <td>新的 DNS 模式 (system / dot / strict)</td>
+                <td>新的 DNS 模式，仅支持 <code>"system"</code> 或 <code>"dot"</code>（非法值返回 <code>invalid_dns_mode</code>）</td>
             </tr>
             
             <tr>
@@ -1647,7 +1741,23 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">object</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td>-</td>
-                <td>注入到目标进程的环境变量键值对映射。支持自定义业务变量（如 <code>APP_ENV=production</code>），同时 Ghost 核心原生识别并解析内置的 <strong><code>GHOST_*</code> 专有环境变量枚举</strong>（如 <code>GHOST_PROXY_TYPE</code>、<code>GHOST_DNS_MODE</code>、<code>GHOST_STRICT</code> 等，用于动态控制代理出口、DNS 防泄漏与分流，详见下方专有规范表）。</td>
+                <td>增量合并环境变量（键名大小写不敏感；传入空字符串 <code>""</code> 表示删除该键，可用于清理存量禁用键；合并后最多 64 项）。支持 6 个目录模板与 3 个 <code>GHOST_ROUTE_*</code> 路由键</td>
+            </tr>
+
+            <tr>
+                <td><code class="param-name">routing</code></td>
+                <td><span class="param-type">object</span></td>
+                <td><span class="req-no">选填</span></td>
+                <td>-</td>
+                <td><strong>仅借用目标（<code>leaseId</code>）模式可用</strong>：结构化分流对象 <code>{"processRules", "domainRules", "defaultAction"}</code>，写入对应 <code>GHOST_ROUTE_*</code> 键，空字符串表示清空该组名单</td>
+            </tr>
+
+            <tr>
+                <td><code class="param-name">secretEnv</code></td>
+                <td><span class="param-type">array&lt;object&gt;</span></td>
+                <td><span class="req-no">选填</span></td>
+                <td>-</td>
+                <td><strong>v1.3.0+（需 <code>ghost.secret_env.v1</code>）</strong>：增量绑定或移除保险箱凭据（最多 32 项）。绑定项：<code>{"key","secretId","exePath"?}</code>；移除项：<code>{"key","remove":true}</code> 或 <code>{"key","secretId":null}</code>（可选加 <code>allowedExe</code> 或 <code>exePath</code> 限定删除范围）</td>
             </tr>
             </tbody>
             </table>
@@ -1687,15 +1797,33 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 </thead>
                 <tbody>
             <tr>
-                <td><code class="err-code">target_not_found</code></td>
-                <td><span class="err-status">404</span></td>
-                <td>指定的 targetId 不存在</td>
+                <td><code class="err-code">missing_target_id / target_not_found / owner_mismatch</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>缺少目标 ID、目标不存在，或目标非本插件所创建（修改他方 <code>secretEnv</code> 键亦返回 <code>owner_mismatch</code>）</td>
             </tr>
             
             <tr>
-                <td><code class="err-code">owner_mismatch</code></td>
-                <td><span class="err-status">403</span></td>
-                <td>目标非本插件所创建，外部插件严禁越权修改他方目标</td>
+                <td><code class="err-code">update_field_denied / lease_field_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>提交了当前模式禁止修改的字段（如自有目标传 <code>exePath</code>，或借用目标传 <code>name</code>/<code>targetId</code>/<code>autoLaunch</code>）</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">invalid_dns_mode / plugin_target_auto_launch_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td><code>dnsMode</code> 不是 <code>system</code>/<code>dot</code>，或尝试设置 <code>autoLaunch: true</code></td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">dangerous_args_denied / dangerous_env_denied / invalid_routing</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>命中危险参数/环境变量黑名单、非白名单目录模板或非法分流语法</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">invalid_secret_env / secret_not_found / target_changed / broker_sync_failed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td><code>secretEnv</code> 校验或绑定失败、并发修改冲突（乐观并发重试），或同步至安全服务失败（已自动回滚）</td>
             </tr>
             </tbody>
             </table>
@@ -1721,10 +1849,13 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         <pre><code id="code_3" class="language-json">{
   <span class="tok-key">&quot;targetId&quot;</span>: <span class="tok-str">&quot;7c9e6679-<span class="tok-val">7425</span>-40de-944b-e07fc1f90ae7&quot;</span>,
   <span class="tok-key">&quot;name&quot;</span>: <span class="tok-str">&quot;自动化采集器 (新名称)&quot;</span>,
+  <span class="tok-key">&quot;args&quot;</span>: [<span class="tok-str">&quot;--profile&quot;</span>, <span class="tok-str">&quot;Work Profile&quot;</span>],
   <span class="tok-key">&quot;proxyNodeId&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>,
   <span class="tok-key">&quot;dnsMode&quot;</span>: <span class="tok-str">&quot;system&quot;</span>,
   <span class="tok-key">&quot;env&quot;</span>: {
-    <span class="tok-key">&quot;APP_ENV&quot;</span>: <span class="tok-str">&quot;staging&quot;</span>
+    <span class="tok-key">&quot;APP_ENV&quot;</span>: <span class="tok-str">&quot;staging&quot;</span>,
+    <span class="tok-key">&quot;OLD_TEMP_KEY&quot;</span>: <span class="tok-str">&quot;&quot;</span>,
+    <span class="tok-key">&quot;GHOST_ROUTE_PROCESS&quot;</span>: <span class="tok-str">&quot;git.exe=upstream;*=direct&quot;</span>
   }
 }</code></pre>
     </div>
@@ -1770,11 +1901,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
 
         <div class="api-card-body">
-            <p class="api-desc">启动指定受管目标的新进程实例，并自动将其纳入 Winsock 流量监控与代理接管体系。</p>
+            <p class="api-desc">启动指定自有目标或借用目标的新进程实例，并自动将其纳入 Winsock 流量监控、代理接管与 <code>secretEnv</code> 按目标隔离签发体系。</p>
             
         <div class="api-note-box">
-            <span class="note-icon">💡</span>
-            <div class="note-text">⚠️ <strong>核心超时机制</strong>：首次启动未放行目标时，Ghost 宿主会弹出系统原生确认弹窗让用户核实执行路径与参数快照。用户等待上限为 <strong>30 秒</strong>。插件端 HTTP 客户端 Timeout 必须设为 <strong>35~40 秒以上</strong>，否则客户端将在用户点击允许前提前断开抛错！</div>
+            <span class="note-icon">⚠️</span>
+            <div class="note-text"><strong>严禁启动期覆盖参数 &amp; 30 秒审批超时</strong>：<br>1. <strong>禁止传额外字段</strong>：自有目标<strong>仅允许传 <code>targetId</code>（或 <code>id</code>）</strong>，传入 <code>args</code>/<code>env</code>/<code>proxyNodeId</code> 等任何字段一律返回 <code>launch_field_denied</code>；借用目标<strong>仅允许传 <code>leaseId</code></strong>，多余字段返回 <code>lease_field_denied</code>。请先调用 <code>targets/update</code> 保存配置再启动！<br>2. <strong>精确配置审批与 30s 超时</strong>：宿主会先展开冻结 <code>%VAR%</code> 目录模板，再向用户展示完整配置（含 <code>secretEnv</code> 绑定摘要与插件来源徽章）。用户等待上限为 <strong>30 秒</strong>，客户端 HTTP Timeout 必须设为 <strong>35~40 秒以上</strong>。</div>
         </div>
         
 
@@ -1810,17 +1941,17 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <tr>
                 <td><code class="param-name">targetId</code></td>
                 <td><span class="param-type">string (UUID)</span></td>
-                <td><span class="req-yes">必填</span></td>
+                <td><span class="req-yes">二选一</span></td>
                 <td>-</td>
-                <td>待启动的受管目标 ID</td>
+                <td>待启动的自有受管目标 ID（兼容 <code>id</code>）。严禁附带任何其他字段，否则返回 <code>launch_field_denied</code></td>
             </tr>
             
             <tr>
-                <td><code class="param-name">env</code></td>
-                <td><span class="param-type">object</span></td>
-                <td><span class="req-no">选填</span></td>
-                <td><code>{}</code></td>
-                <td>注入到目标进程的环境变量键值对映射。支持自定义业务变量（如 <code>APP_ENV=production</code>），同时 Ghost 核心原生识别并解析内置的 <strong><code>GHOST_*</code> 专有环境变量枚举</strong>（如 <code>GHOST_PROXY_TYPE</code>、<code>GHOST_DNS_MODE</code>、<code>GHOST_STRICT</code> 等，用于动态控制代理出口、DNS 防泄漏与分流，详见下方专有规范表）。</td>
+                <td><code class="param-name">leaseId</code></td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="req-yes">二选一</span></td>
+                <td>-</td>
+                <td>待启动的借用目标租约 ID（需同时具备 <code>ghost.target.borrow.v1</code> 与 <code>ghost.target.v1</code>）。严禁附带任何其他字段，否则返回 <code>lease_field_denied</code></td>
             </tr>
             </tbody>
             </table>
@@ -1841,13 +1972,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <tr>
                 <td><code class="param-name">status</code></td>
                 <td><span class="param-type">string</span></td>
-                <td>成功启动返回 <code>"ok"</code></td>
-            </tr>
-            
-            <tr>
-                <td><code class="param-name">pid</code></td>
-                <td><span class="param-type">integer</span></td>
-                <td>Windows 内核分配的目标主进程 PID（若已注入）</td>
+                <td>成功拉起目标进程返回 <code>"ok"</code>（如需查询进程 PID，请调用 <code>GET /api/plugin/v1/targets/list</code> 或 <code>stats/overview</code>）</td>
             </tr>
             </tbody>
             </table>
@@ -1866,27 +1991,45 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 </thead>
                 <tbody>
             <tr>
-                <td><code class="err-code">approval_denied</code></td>
-                <td><span class="err-status">403</span></td>
-                <td>用户在弹出的原生审批框中主动点击了“拒绝”</td>
+                <td><code class="err-code">launch_field_denied / lease_field_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>启动请求体携带了除 <code>targetId</code>/<code>id</code>（自有）或 <code>leaseId</code>（借用）之外的额外字段</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">user_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>用户在弹出的原生审批框中主动拒绝了本次启动请求</td>
             </tr>
             
             <tr>
                 <td><code class="err-code">approval_timeout</code></td>
-                <td><span class="err-status">408</span></td>
+                <td><span class="err-status">JSON error</span></td>
                 <td>30 秒内用户未作答，审批超时自动撤销</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">rate_limited</code></td>
+                <td><span class="err-status">429 / JSON</span></td>
+                <td>触发 HTTP 限流，或当前插件已有 1 个在途审批请求</td>
             </tr>
             
             <tr>
                 <td><code class="err-code">target_changed</code></td>
-                <td><span class="err-status">409</span></td>
-                <td>在用户审批期间目标配置被并发篡改</td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>在用户审批期间目标配置、<code>secretEnv</code> 绑定或上游节点凭据被并发修改</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">dangerous_args_denied / dangerous_env_denied / invalid_routing</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>存量目标配置包含被安全策略拦截的参数、环境变量或非法路由规则</td>
             </tr>
             
             <tr>
-                <td><code class="err-code">owner_mismatch</code></td>
-                <td><span class="err-status">403</span></td>
-                <td>无权启动其他插件创建的目标</td>
+                <td><code class="err-code">target_not_found / owner_mismatch / lease_denied / launch_failed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>目标不存在、非本插件创建、租约无效，或底层拉起进程失败</td>
             </tr>
             </tbody>
             </table>
@@ -1910,8 +2053,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </button>
         </div>
         <pre><code id="code_5" class="language-json">{
-  <span class="tok-key">&quot;targetId&quot;</span>: <span class="tok-str">&quot;7c9e6679-<span class="tok-val">7425</span>-40de-944b-e07fc1f90ae7&quot;</span>,
-  <span class="tok-key">&quot;env&quot;</span>: { <span class="tok-key">&quot;EXTRA_FLAG&quot;</span>: <span class="tok-str">&quot;<span class="tok-val">1</span>&quot;</span> }
+  <span class="tok-key">&quot;targetId&quot;</span>: <span class="tok-str">&quot;7c9e6679-<span class="tok-val">7425</span>-40de-944b-e07fc1f90ae7&quot;</span>
 }</code></pre>
     </div>
     
@@ -1993,9 +2135,17 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <tr>
                 <td><code class="param-name">targetId</code></td>
                 <td><span class="param-type">string (UUID)</span></td>
-                <td><span class="req-yes">必填</span></td>
+                <td><span class="req-yes">二选一</span></td>
                 <td>-</td>
-                <td>需要停止的受管目标 ID</td>
+                <td>需要停止的自有受管目标 ID（兼容 <code>id</code>）</td>
+            </tr>
+
+            <tr>
+                <td><code class="param-name">leaseId</code></td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="req-yes">二选一</span></td>
+                <td>-</td>
+                <td>需要停止的借用目标租约 ID（需 <code>ghost.target.borrow.v1</code>；仅可传 <code>leaseId</code>，多余字段返回 <code>lease_field_denied</code>）</td>
             </tr>
             </tbody>
             </table>
@@ -2110,7 +2260,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
 
         <div class="api-card-body">
-            <p class="api-desc">停止该目标的所有正在运行的进程实例，并将其从监视配置列表中永久移除注销。</p>
+            <p class="api-desc">停止该自有目标名下正在运行的进程实例，将其从监视配置列表中永久移除注销，并自动同步清理该目标在 Watchdog 安全服务中的 <code>secretEnv</code> 绑定。<strong>不支持 <code>leaseId</code></strong>（借用目标不可被插件删除，仅可调用 <code>targets/return</code> 归还）。</p>
             
 
             <div class="api-meta-strip">
@@ -2262,7 +2412,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
 
         <div class="api-card-body">
-            <p class="api-desc">列出属于当前插件名下的所有受控目标。受属主隔离约束，外部插件仅能查看自己创建的目标，无法窥探全局其他用户的目标。</p>
+            <p class="api-desc">列出属于当前插件名下的所有自有受控目标。受属主隔离约束，外部插件仅能查看自己创建的目标，无法窥探宿主全局目标或借用中的目标详情。</p>
             
 
             <div class="api-meta-strip">
@@ -2305,7 +2455,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <tr>
                 <td><code class="param-name">targets</code></td>
                 <td><span class="param-type">array&lt;object&gt;</span></td>
-                <td>受管目标数组，每个对象包含 targetId, name, status, pid, dnsMode, proxyNodeId, env 等信息</td>
+                <td>受管目标数组，每项包含 <code>targetId</code>、<code>name</code>、<code>status</code>、<code>pid</code>、<code>dnsMode</code>、<code>proxyNodeId</code>、<code>args</code>、<code>env</code>；若绑定了保险箱凭据，还包含已脱敏的 <code>secretEnv</code> 元数据数组（<code>key</code>、<code>allowedExe</code>、<code>secretId</code>，绝不返回明文或密文）</td>
             </tr>
             </tbody>
             </table>
@@ -2339,7 +2489,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
       <span class="tok-key">&quot;pid&quot;</span>: <span class="tok-val">14208</span>,
       <span class="tok-key">&quot;dnsMode&quot;</span>: <span class="tok-str">&quot;dot&quot;</span>,
       <span class="tok-key">&quot;proxyNodeId&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>,
-      <span class="tok-key">&quot;env&quot;</span>: { <span class="tok-key">&quot;APP_ENV&quot;</span>: <span class="tok-str">&quot;production&quot;</span> }
+      <span class="tok-key">&quot;args&quot;</span>: <span class="tok-str">&quot;--port 8080 --silent&quot;</span>,
+      <span class="tok-key">&quot;env&quot;</span>: { <span class="tok-key">&quot;APP_ENV&quot;</span>: <span class="tok-str">&quot;production&quot;</span> },
+      <span class="tok-key">&quot;secretEnv&quot;</span>: [
+        { <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;API_KEY&quot;</span>, <span class="tok-key">&quot;allowedExe&quot;</span>: <span class="tok-str">&quot;scraper.exe&quot;</span>, <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a...&quot;</span> }
+      ]
     }
   ]
 }</code></pre>
@@ -2350,6 +2504,878 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
     </div>
     
+        <div class="api-category-header" id="cat-target-borrowing-目标借用租约">
+            <h3 class="api-cat-title">Target 借用 API（Host-Managed Target Borrowing）<span class="doc-badge badge-cyan" style="vertical-align: middle; margin-left: 8px;">v1.3.0+ 新增</span></h3>
+        </div>
+
+        <div class="api-note-box" style="margin-bottom: 20px;">
+            <span class="note-icon">🤝</span>
+            <div class="note-text">
+                <strong>设计原则与隔离边界（需要 Ghost Proxifier 1.3.0+，打包须指定 <code>--min-app-version 1.3.0</code>）</strong>：插件可申请临时借用用户已在 Ghost 中配置好的宿主应用（而无需重复创建 Target）。用户在原生授权窗口中<strong>亲自选定</strong>一个未借出的应用后，插件仅获得随机不透明 <code>leaseId</code>，<strong>永远不会获知 <code>targetId</code>、程序路径或原始配置快照</strong>。<br>
+                • <strong>权限校验</strong>：借用与归还使用 <code>ghost.target.borrow.v1</code>；修改、启停仍复用 v1 接口并同时校验 <code>ghost.target.v1</code> + <code>ghost.target.borrow.v1</code> + 当前插件 Token 与租约绑定（空/伪造/过期/他方 <code>leaseId</code> 直接拒绝，绝不回退普通权限）。<br>
+                • <strong>宿主只读锁定与自动恢复</strong>：借用期间宿主所有编辑入口对该目标只读锁定（<code>target_borrowed_readonly</code>）；插件归还、禁用、卸载、撤销权限或用户在宿主点击「收回」时，Ghost 自动完整恢复借出前快照（<code>nodeId</code>、<code>dnsMode</code>、<code>args</code>、<code>env</code>、<code>secretEnv</code>）。租约日志持久化于 <code>target_leases.json</code>，同一插件正常重启后自动换绑至新 Token。
+            </div>
+        </div>
+
+    <div class="api-card" id="post--api-plugin-v1-targets-borrow">
+        <div class="api-card-header">
+            <div class="api-header-left">
+                <span class="http-badge badge-post">POST</span>
+                <span class="api-path">/api/plugin/v1/targets/borrow</span>
+                <span class="api-name-tag">申请借用宿主目标</span>
+            </div>
+            <div class="api-header-right">
+                <span class="doc-badge badge-purple">ghost.target.borrow.v1</span>
+                <span class="doc-badge badge-cyan">v1.3.0+</span>
+                <span class="doc-badge badge-red">⚠️ 每次必经用户选定目标 (30s，不可记住)</span>
+            </div>
+        </div>
+
+        <div class="api-card-body">
+            <p class="api-desc">弹出系统原生授权窗口，向用户展示本次借用理由与可借用的宿主应用列表。用户选定目标并同意后签发不透明 <code>leaseId</code>；<strong>借用授权不支持“记住此决定”，每次申请都必须由用户显式确认</strong>。</p>
+
+            <div class="api-meta-strip">
+                <div class="api-meta-item">
+                    <span class="lbl">客户端推荐超时:</span>
+                    <span class="val highlight">35 ~ 40 秒 (必须预留 30s 用户选定时间)</span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">认证 Header:</span>
+                    <span class="val"><code>X-Ghost-Plugin-Token: &lt;token&gt;</code></span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">限流配额:</span>
+                    <span class="val">20 次/秒 (突发 100) · 并发审批上限 1</span>
+                </div>
+            </div>
+
+        <div class="api-sub-title">📥 请求参数 / Request Payload</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">参数字段</th>
+                        <th style="width: 14%;">类型</th>
+                        <th style="width: 12%;">必填</th>
+                        <th style="width: 14%;">默认值</th>
+                        <th style="width: 38%;">说明与校验约束</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="param-name">reason</code></td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="req-yes">必填</span></td>
+                <td>-</td>
+                <td>向用户展示的借用用途说明（非空，最多 1024 字节，禁止 NUL）。严禁提交任何其他字段，否则返回 <code>lease_field_denied</code></td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+        <div class="api-sub-title" style="margin-top: 16px;">📤 响应字段 / Response Body</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 28%;">返回字段</th>
+                        <th style="width: 18%;">类型</th>
+                        <th style="width: 54%;">字段说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="param-name">status</code></td>
+                <td><span class="param-type">string</span></td>
+                <td>成功返回 <code>"ok"</code></td>
+            </tr>
+            <tr>
+                <td><code class="param-name">leaseId</code></td>
+                <td><span class="param-type">string</span></td>
+                <td>宿主签发的随机租约标识，可用于后续 <code>targets/update</code>、<code>targets/launch</code>、<code>targets/stop</code> 与 <code>targets/return</code>。插件可自行持久化保存，但该标识本身不具备独立鉴权能力</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+        <div class="api-sub-title" style="margin-top: 16px;">⚠️ 常见错误代码 / Error Codes</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-err-table">
+                <thead>
+                    <tr>
+                        <th style="width: 28%;">错误代码</th>
+                        <th style="width: 16%;">HTTP 状态</th>
+                        <th style="width: 56%;">原因与处理建议</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="err-code">permission_denied</code></td>
+                <td><span class="err-status">403 / JSON</span></td>
+                <td>未声明或未获批 <code>ghost.target.borrow.v1</code> 权限</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">invalid_reason / lease_field_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td><code>reason</code> 为空/超过 1024B/含 NUL，或请求体包含多余字段</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">no_borrowable_target / target_borrowed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>宿主当前无可借用的自有目标（均已借出或列表为空），或目标已被抢先借走</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">user_denied / approval_timeout / rate_limited</code></td>
+                <td><span class="err-status">JSON / 429</span></td>
+                <td>用户拒绝借用、30 秒审批超时，或已有 1 个在途审批请求</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">lease_unavailable / lease_save_failed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>本地 <code>target_leases.json</code> 损坏进入 fail-closed 保护，或磁盘持久化失败</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+            <div class="api-examples-grid">
+            <div class="api-example-col">
+                <div class="example-label">Request Body 示例</div>
+
+    <div class="code-block-container" id="code_34_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_34')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_34" class="language-json">{
+  <span class="tok-key">&quot;reason&quot;</span>: <span class="tok-str">&quot;使用终端临时切换测试代理并注入任务分流规则&quot;</span>
+}</code></pre>
+    </div>
+
+            </div>
+
+            <div class="api-example-col">
+                <div class="example-label">Response Body 示例</div>
+
+    <div class="code-block-container" id="code_35_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_35')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_35" class="language-json">{
+  <span class="tok-key">&quot;status&quot;</span>: <span class="tok-str">&quot;ok&quot;</span>,
+  <span class="tok-key">&quot;leaseId&quot;</span>: <span class="tok-str">&quot;lease_4f9b2c8e1a7d...&quot;</span>
+}</code></pre>
+    </div>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="api-card" id="post--api-plugin-v1-targets-return">
+        <div class="api-card-header">
+            <div class="api-header-left">
+                <span class="http-badge badge-post">POST</span>
+                <span class="api-path">/api/plugin/v1/targets/return</span>
+                <span class="api-name-tag">归还借用目标</span>
+            </div>
+            <div class="api-header-right">
+                <span class="doc-badge badge-purple">ghost.target.borrow.v1</span>
+                <span class="doc-badge badge-cyan">v1.3.0+ · 幂等</span>
+                <span class="doc-badge badge-green">⚡ 免二次审批</span>
+            </div>
+        </div>
+
+        <div class="api-card-body">
+            <p class="api-desc">归还通过 <code>targets/borrow</code> 借用的宿主目标，自动恢复借出前的完整持久化快照（<code>nodeId</code>、<code>dnsMode</code>、<code>args</code>、<code>env</code>、<code>secretEnv</code>）并解除宿主只读锁定。</p>
+
+        <div class="api-note-box">
+            <span class="note-icon">💡</span>
+            <div class="note-text">
+                <strong>恢复与幂等语义</strong>：<br>
+                1. <strong>不自动结束运行中进程</strong>：归还仅恢复持久化配置，不会强杀目标应用，也无法抹除已运行进程的环境变量。如需彻底清理临时运行态，请先调用 <code>targets/stop</code>（传 <code>leaseId</code>）再调用 <code>targets/return</code>。<br>
+                2. <strong>幂等与并发保护</strong>：对同一插件及其当前 Token 重复归还保持幂等（本地保留最近最多 256 条归还回执）。若有 <code>update</code>/<code>launch</code> 正在执行中，返回 <code>lease_return_pending</code> 并进入“正在归还”状态拒绝再借出。<br>
+                3. <strong>原节点已删保护</strong>：若借出前的上游节点已被用户删除，默认返回 <code>lease_restore_node_unavailable</code> 保留归还记录而非静默切直连；用户可在宿主界面的收回确认弹窗中二次确认切回直连完成收回。
+            </div>
+        </div>
+
+            <div class="api-meta-strip">
+                <div class="api-meta-item">
+                    <span class="lbl">客户端推荐超时:</span>
+                    <span class="val highlight">5 秒</span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">认证 Header:</span>
+                    <span class="val"><code>X-Ghost-Plugin-Token: &lt;token&gt;</code></span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">限流配额:</span>
+                    <span class="val">20 次/秒 (突发 100)</span>
+                </div>
+            </div>
+
+        <div class="api-sub-title">📥 请求参数 / Request Payload</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">参数字段</th>
+                        <th style="width: 14%;">类型</th>
+                        <th style="width: 12%;">必填</th>
+                        <th style="width: 14%;">默认值</th>
+                        <th style="width: 38%;">说明与校验约束</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="param-name">leaseId</code></td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="req-yes">必填</span></td>
+                <td>-</td>
+                <td>待归还的租约标识（仅允许传 <code>leaseId</code>，携带多余字段返回 <code>lease_denied</code>）</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+        <div class="api-sub-title" style="margin-top: 16px;">⚠️ 常见错误代码 / Error Codes</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-err-table">
+                <thead>
+                    <tr>
+                        <th style="width: 32%;">错误代码</th>
+                        <th style="width: 14%;">HTTP 状态</th>
+                        <th style="width: 54%;">原因与处理建议</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="err-code">lease_denied / lease_unavailable</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>租约不存在、不属于当前插件/Token、已失效，或本地租约文件损坏</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">lease_return_pending</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>该租约有在途操作未结束，已标记为正在归还，稍后重试即可</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">lease_restore_node_unavailable / lease_restore_failed / lease_save_failed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>原绑定上游节点已删除（需用户在宿主收回确认）或持久化写入失败</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+            <div class="api-examples-grid">
+            <div class="api-example-col">
+                <div class="example-label">归还请求示例 (POST /targets/return)</div>
+
+    <div class="code-block-container" id="code_36_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_36')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_36" class="language-json">{
+  <span class="tok-key">&quot;leaseId&quot;</span>: <span class="tok-str">&quot;lease_4f9b2c8e1a7d...&quot;</span>
+}</code></pre>
+    </div>
+
+            </div>
+
+            <div class="api-example-col">
+                <div class="example-label">借用目标更新示例 (POST /targets/update)</div>
+
+    <div class="code-block-container" id="code_37_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_37')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_37" class="language-json">{
+  <span class="tok-key">&quot;leaseId&quot;</span>: <span class="tok-str">&quot;lease_4f9b2c8e1a7d...&quot;</span>,
+  <span class="tok-key">&quot;proxyNodeId&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>,
+  <span class="tok-key">&quot;dnsMode&quot;</span>: <span class="tok-str">&quot;system&quot;</span>,
+  <span class="tok-key">&quot;args&quot;</span>: <span class="tok-str">&quot;--profile=work&quot;</span>,
+  <span class="tok-key">&quot;env&quot;</span>: { <span class="tok-key">&quot;APP_MODE&quot;</span>: <span class="tok-str">&quot;sandbox&quot;</span> },
+  <span class="tok-key">&quot;routing&quot;</span>: {
+    <span class="tok-key">&quot;processRules&quot;</span>: <span class="tok-str">&quot;git.exe=upstream;*=direct&quot;</span>,
+    <span class="tok-key">&quot;domainRules&quot;</span>: <span class="tok-str">&quot;*.example.com=upstream&quot;</span>,
+    <span class="tok-key">&quot;defaultAction&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>
+  }
+}</code></pre>
+    </div>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+        <div class="api-category-header" id="cat-secret-vault-凭据保险箱">
+            <h3 class="api-cat-title">Secret Vault 只写凭据保险箱 API <span class="doc-badge badge-cyan" style="vertical-align: middle; margin-left: 8px;">v1.3.0+ 新增</span></h3>
+        </div>
+
+        <div class="api-note-box" style="margin-bottom: 20px;">
+            <span class="note-icon">🔐</span>
+            <div class="note-text">
+                <strong>零明文落盘 · 按 Target 与可执行文件 SHA-256 隔离签发（需要 Ghost Proxifier 1.3.0+）</strong>：<br>
+                1. <strong>最低版本与服务前提</strong>：声明 <code>ghost.secret_env.v1</code> 权限时，<code>gpkg.py pack</code> <strong>必须指定 <code>--min-app-version 1.3.0</code> 或更高</strong>；运行时需要 Windows 安全服务 <code>NT SERVICE\GhostProxifier</code> 处于运行状态（便携经典无服务模式返回 <code>broker_service_required</code>）。<br>
+                2. <strong>只写保险箱</strong>：明文凭据经由安全服务以 Service-KeyVault AES-256-GCM（<code>gcm:v1:...</code>）加密后持久化到 <code>plugin_secrets.json</code>，API 永远只返回不透明 <code>secretId</code>（<code>sec_&lt;32位十六进制&gt;</code>）与元数据，绝不回传明文或密文。<br>
+                3. <strong>运行时签发与防子进程继承</strong>：通过 <code>targets/create</code> 或 <code>targets/update</code>（含借用目标）的 <code>secretEnv</code> 将 <code>secretId</code> 绑定到目标及指定本地 <code>.exe</code> 的 SHA-256。安全服务为每个 Target 签发绑定精确 <code>bindingVersion</code> 的 64 位十六进制令牌；目标进程启动前由 <code>ghost_core.dll</code> 经回环 UDP 核对可执行文件名与 SHA-256 后检出并写入当前进程环境，同时登记 <code>GHOST_SECRET_STRIP</code> <strong>在创建任意子进程时自动剥离该敏感变量（不可继承）</strong>。若目标应用升级导致二进制哈希变化，检出自动跳过并记录告警，绝不向未知二进制泄露凭据。<br>
+                4. <strong>生命周期自动回收</strong>：调用 <code>secrets/delete</code>、禁用插件、撤销 <code>ghost.secret_env.v1</code> 或卸载插件时，宿主自动清除相关 Target 与租约中的全部 <code>secretEnv</code> 绑定并同步至安全服务（卸载同时清空该插件名下全部保险箱凭据）。
+            </div>
+        </div>
+
+    <div class="api-card" id="post--api-plugin-v1-secrets-put">
+        <div class="api-card-header">
+            <div class="api-header-left">
+                <span class="http-badge badge-post">POST</span>
+                <span class="api-path">/api/plugin/v1/secrets/put</span>
+                <span class="api-name-tag">写入加密凭据</span>
+            </div>
+            <div class="api-header-right">
+                <span class="doc-badge badge-purple">ghost.secret_env.v1</span>
+                <span class="doc-badge badge-cyan">v1.3.0+</span>
+                <span class="doc-badge badge-green">⚡ 免二次审批</span>
+            </div>
+        </div>
+
+        <div class="api-card-body">
+            <p class="api-desc">将一条敏感凭据（如 GitHub PAT、API Key、访问令牌）交给 <code>NT SERVICE\GhostProxifier</code> 加密密封并存入当前插件隔离的只写保险箱，返回不可变的 <code>secretId</code>。明文在内存中用后即清零（<code>SecureZeroMemory</code>）。</p>
+
+            <div class="api-meta-strip">
+                <div class="api-meta-item">
+                    <span class="lbl">客户端推荐超时:</span>
+                    <span class="val highlight">5 秒</span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">存储配额:</span>
+                    <span class="val">单插件上限 <strong>64 条</strong> · 全局总计上限 <strong>1024 条</strong></span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">单条大小:</span>
+                    <span class="val"><code>value</code> 1~4096B · <code>label</code> ≤ 128B</span>
+                </div>
+            </div>
+
+        <div class="api-sub-title">📥 请求参数 / Request Payload</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">参数字段</th>
+                        <th style="width: 14%;">类型</th>
+                        <th style="width: 12%;">必填</th>
+                        <th style="width: 14%;">默认值</th>
+                        <th style="width: 38%;">说明与校验约束</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="param-name">value</code></td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="req-yes">必填</span></td>
+                <td>-</td>
+                <td>待加密保存的凭据明文（1~4096 字节，禁止 NUL 字节）。仅允传 <code>value</code> 与 <code>label</code>，多余字段返回 <code>invalid_field</code></td>
+            </tr>
+            <tr>
+                <td><code class="param-name">label</code></td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="req-no">选填</span></td>
+                <td><code>""</code></td>
+                <td>便于辨识的纯文本标签（最多 128 字节，禁止 NUL 字节，勿将明文凭据写入标签）</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+        <div class="api-sub-title" style="margin-top: 16px;">📤 响应字段 / Response Body</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 28%;">返回字段</th>
+                        <th style="width: 18%;">类型</th>
+                        <th style="width: 54%;">字段说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="param-name">status</code></td>
+                <td><span class="param-type">string</span></td>
+                <td>写入成功返回 <code>"ok"</code></td>
+            </tr>
+            <tr>
+                <td><code class="param-name">secretId</code></td>
+                <td><span class="param-type">string</span></td>
+                <td>唯一且不可变的凭据引用 ID（格式 <code>sec_&lt;32位随机十六进制&gt;</code>），用于后续在 <code>secretEnv</code> 中绑定</td>
+            </tr>
+            <tr>
+                <td><code class="param-name">label</code></td>
+                <td><span class="param-type">string</span></td>
+                <td>原样回显保存的标签名</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+        <div class="api-sub-title" style="margin-top: 16px;">⚠️ 常见错误代码 / Error Codes</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-err-table">
+                <thead>
+                    <tr>
+                        <th style="width: 32%;">错误代码</th>
+                        <th style="width: 14%;">HTTP 状态</th>
+                        <th style="width: 54%;">原因与处理建议</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="err-code">permission_denied</code></td>
+                <td><span class="err-status">403 / JSON</span></td>
+                <td>未获批 <code>ghost.secret_env.v1</code> 权限或插件已禁用/Token 已失效</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">invalid_field / invalid_label / invalid_secret_value</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>包含未知字段、标签超过 128B 含 NUL，或凭据值为空/超过 4096B/含 NUL</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">secret_limit_reached</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>已达单插件 64 条或全局 1024 条保险箱上限，请先删除过期凭据</td>
+            </tr>
+            <tr>
+                <td><code class="err-code">broker_service_required / vault_corrupted / vault_save_failed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>Watchdog 安全服务未运行（需在设置中启用安全服务），或保险箱文件损坏/写入失败</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+            <div class="api-examples-grid">
+            <div class="api-example-col">
+                <div class="example-label">Request Body 示例</div>
+
+    <div class="code-block-container" id="code_38_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_38')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_38" class="language-json">{
+  <span class="tok-key">&quot;label&quot;</span>: <span class="tok-str">&quot;GitHub Work PAT&quot;</span>,
+  <span class="tok-key">&quot;value&quot;</span>: <span class="tok-str">&quot;github_pat_11ABC...&quot;</span>
+}</code></pre>
+    </div>
+
+            </div>
+
+            <div class="api-example-col">
+                <div class="example-label">Response Body 示例</div>
+
+    <div class="code-block-container" id="code_39_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_39')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_39" class="language-json">{
+  <span class="tok-key">&quot;status&quot;</span>: <span class="tok-str">&quot;ok&quot;</span>,
+  <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a82c1d4b70e5a21f849c36e0b712a&quot;</span>,
+  <span class="tok-key">&quot;label&quot;</span>: <span class="tok-str">&quot;GitHub Work PAT&quot;</span>
+}</code></pre>
+    </div>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="api-card" id="get--api-plugin-v1-secrets-list">
+        <div class="api-card-header">
+            <div class="api-header-left">
+                <span class="http-badge badge-get">GET</span>
+                <span class="api-path">/api/plugin/v1/secrets/list</span>
+                <span class="api-name-tag">查询凭据元数据列表</span>
+            </div>
+            <div class="api-header-right">
+                <span class="doc-badge badge-purple">ghost.secret_env.v1</span>
+                <span class="doc-badge badge-cyan">v1.3.0+ · 仅元数据</span>
+                <span class="doc-badge badge-green">⚡ 免二次审批</span>
+            </div>
+        </div>
+
+        <div class="api-card-body">
+            <p class="api-desc">列出属于当前插件的保险箱凭据元数据（<code>secretId</code>、<code>label</code>、<code>createdAt</code>）。严格按插件 ID 隔离，绝不返回明文值或密文。</p>
+
+            <div class="api-meta-strip">
+                <div class="api-meta-item">
+                    <span class="lbl">客户端推荐超时:</span>
+                    <span class="val highlight">5 秒</span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">认证 Header:</span>
+                    <span class="val"><code>X-Ghost-Plugin-Token: &lt;token&gt;</code></span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">限流配额:</span>
+                    <span class="val">20 次/秒 (突发 100)</span>
+                </div>
+            </div>
+
+        <div class="api-sub-title">📤 响应字段 / Response Body</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 28%;">返回字段</th>
+                        <th style="width: 18%;">类型</th>
+                        <th style="width: 54%;">字段说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="param-name">status</code></td>
+                <td><span class="param-type">string</span></td>
+                <td>成功返回 <code>"ok"</code></td>
+            </tr>
+            <tr>
+                <td><code class="param-name">secrets</code></td>
+                <td><span class="param-type">array&lt;object&gt;</span></td>
+                <td>当前插件名下的凭据列表，每项含 <code>secretId</code>（string）、<code>label</code>（string）、<code>createdAt</code>（Unix 秒时间戳）</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+            <div class="api-examples-grid">
+            <div class="api-example-col">
+                <div class="example-label">Response Body 示例</div>
+
+    <div class="code-block-container" id="code_40_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_40')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_40" class="language-json">{
+  <span class="tok-key">&quot;status&quot;</span>: <span class="tok-str">&quot;ok&quot;</span>,
+  <span class="tok-key">&quot;secrets&quot;</span>: [
+    {
+      <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a82c1d4b70e5a21f849c36e0b712a&quot;</span>,
+      <span class="tok-key">&quot;label&quot;</span>: <span class="tok-str">&quot;GitHub Work PAT&quot;</span>,
+      <span class="tok-key">&quot;createdAt&quot;</span>: <span class="tok-val">1796268800</span>
+    }
+  ]
+}</code></pre>
+    </div>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="api-card" id="post--api-plugin-v1-secrets-delete">
+        <div class="api-card-header">
+            <div class="api-header-left">
+                <span class="http-badge badge-post">POST</span>
+                <span class="api-path">/api/plugin/v1/secrets/delete</span>
+                <span class="api-name-tag">删除凭据并级联解绑</span>
+            </div>
+            <div class="api-header-right">
+                <span class="doc-badge badge-purple">ghost.secret_env.v1</span>
+                <span class="doc-badge badge-cyan">v1.3.0+</span>
+                <span class="doc-badge badge-green">⚡ 免二次审批</span>
+            </div>
+        </div>
+
+        <div class="api-card-body">
+            <p class="api-desc">按 <code>secretId</code> 从保险箱永久删除属于本插件的凭据，同时<strong>自动级联清理</strong>所有自有 Target 与借用租约快照中引用该 <code>secretId</code> 的 <code>secretEnv</code> 绑定，并立即同步至 Watchdog 安全服务使旧令牌失效。</p>
+
+            <div class="api-meta-strip">
+                <div class="api-meta-item">
+                    <span class="lbl">客户端推荐超时:</span>
+                    <span class="val highlight">5 秒</span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">认证 Header:</span>
+                    <span class="val"><code>X-Ghost-Plugin-Token: &lt;token&gt;</code></span>
+                </div>
+                <div class="api-meta-item">
+                    <span class="lbl">限流配额:</span>
+                    <span class="val">20 次/秒 (突发 100)</span>
+                </div>
+            </div>
+
+        <div class="api-sub-title">📥 请求参数 / Request Payload</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">参数字段</th>
+                        <th style="width: 14%;">类型</th>
+                        <th style="width: 12%;">必填</th>
+                        <th style="width: 14%;">默认值</th>
+                        <th style="width: 38%;">说明与校验约束</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="param-name">secretId</code></td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="req-yes">必填</span></td>
+                <td>-</td>
+                <td>待删除的凭据 ID（仅允许传 <code>secretId</code>，多余字段返回 <code>invalid_field</code>）</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+        <div class="api-sub-title" style="margin-top: 16px;">📤 响应字段 / Response Body</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 28%;">返回字段</th>
+                        <th style="width: 18%;">类型</th>
+                        <th style="width: 54%;">字段说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="param-name">status</code></td>
+                <td><span class="param-type">string</span></td>
+                <td>执行成功返回 <code>"ok"</code></td>
+            </tr>
+            <tr>
+                <td><code class="param-name">deleted</code></td>
+                <td><span class="param-type">boolean</span></td>
+                <td><code>true</code> 表示保险箱中存在并已删除；<code>false</code> 表示未找到该凭据（仍会执行绑定清理同步）</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+        <div class="api-sub-title" style="margin-top: 16px;">⚠️ 常见错误代码 / Error Codes</div>
+        <div class="table-wrapper">
+            <table class="doc-table api-err-table">
+                <thead>
+                    <tr>
+                        <th style="width: 32%;">错误代码</th>
+                        <th style="width: 14%;">HTTP 状态</th>
+                        <th style="width: 54%;">原因与处理建议</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><code class="err-code">invalid_field / invalid_secret_id / permission_denied</code></td>
+                <td><span class="err-status">403 / JSON</span></td>
+                <td>包含未知字段、<code>secretId</code> 为空，或未具备/已失活 <code>ghost.secret_env.v1</code></td>
+            </tr>
+            <tr>
+                <td><code class="err-code">broker_sync_failed / lease_save_failed / target_save_failed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>安全服务同步失败，或租约/目标文件持久化失败（保险箱删除已落盘，重启/重对账时会自动清理残留绑定）</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+            <div class="api-examples-grid">
+            <div class="api-example-col">
+                <div class="example-label">Request Body 示例</div>
+
+    <div class="code-block-container" id="code_41_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_41')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_41" class="language-json">{
+  <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a82c1d4b70e5a21f849c36e0b712a&quot;</span>
+}</code></pre>
+    </div>
+
+            </div>
+
+            <div class="api-example-col">
+                <div class="example-label">Response Body 示例</div>
+
+    <div class="code-block-container" id="code_42_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_42')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_42" class="language-json">{
+  <span class="tok-key">&quot;status&quot;</span>: <span class="tok-str">&quot;ok&quot;</span>,
+  <span class="tok-key">&quot;deleted&quot;</span>: <span class="tok-val">true</span>
+}</code></pre>
+    </div>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="api-card" id="spec-secret-env-binding">
+        <div class="api-card-header">
+            <div class="api-header-left">
+                <span class="http-badge badge-post">SPEC</span>
+                <span class="api-path">targets/{create,update} · secretEnv 绑定规范</span>
+                <span class="api-name-tag">按 Target 与 exe SHA-256 绑定凭据</span>
+            </div>
+            <div class="api-header-right">
+                <span class="doc-badge badge-purple">ghost.target.v1 + ghost.secret_env.v1</span>
+                <span class="doc-badge badge-cyan">v1.3.0+</span>
+            </div>
+        </div>
+
+        <div class="api-card-body">
+            <p class="api-desc">在 <code>POST /api/plugin/v1/targets/create</code>（仅支持绑定）或 <code>POST /api/plugin/v1/targets/update</code>（自有目标与 <code>leaseId</code> 借用目标均支持绑定和移除）中传入 <code>secretEnv</code> 数组，即可把保险箱凭据精确绑定到目标主进程或某个指定子进程 <code>.exe</code>。</p>
+
+        <div class="table-wrapper">
+            <table class="doc-table api-param-table">
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">约束维度</th>
+                        <th style="width: 78%;">硬性安全与配额规则</th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr>
+                <td><strong>绑定项格式 (Bind)</strong></td>
+                <td><code>{"key": "GH_TOKEN", "secretId": "sec_...", "exePath": "可选"}</code>。<code>key</code> 长 1~128B（禁止 <code>=</code>/NUL、禁止 <code>GHOST_*</code> 及全部危险环境变量键，命中返回 <code>dangerous_env_denied</code>）。<strong>绑定分支严禁传 <code>allowedExe</code></strong>（返回 <code>invalid_secret_env</code>），如需绑定子进程请传真实物理路径 <code>exePath</code> 以便宿主计算 SHA-256。</td>
+            </tr>
+            <tr>
+                <td><strong>移除项格式 (Update 专用)</strong></td>
+                <td><code>{"key": "GH_TOKEN", "remove": true}</code> 或 <code>{"key": "GH_TOKEN", "secretId": null}</code>，可选附加 <code>allowedExe</code>（如 <code>"git.exe"</code>）或 <code>exePath</code>（二选一不可混传）仅删对应可执行文件的绑定；外部插件只能删除本插件 <code>owner</code> 的条目。</td>
+            </tr>
+            <tr>
+                <td><strong>可执行文件校验</strong></td>
+                <td><code>exePath</code> 省略时默认取目标自身路径；目标必须为本机固定盘（<code>DRIVE_FIXED</code>）上的真实非重解析点（非符号链接/非目录联接）<code>.exe</code> 文件，大小 ≤ <strong>256 MiB</strong>，禁止相对路径、尾随点空格与 NTFS ADS（违者返回 <code>invalid_exe_path</code> / <code>exe_not_found</code> / <code>exe_not_local_fixed</code>）。</td>
+            </tr>
+            <tr>
+                <td><strong>配额与审批复用</strong></td>
+                <td>单次补丁与单 Target 上限均为 <strong>32 项</strong>；单请求累计哈希读取预算 <strong>512 MiB</strong>（超限返回 <code>exe_hash_budget_exceeded</code>）；单 exe 密文总长上限 <strong>48,000 字节</strong>（超限返回 <code>secret_env_too_large</code>）。重复提交完全相同的 <code>(owner, secretId, key, exeSha256)</code> 会直接复用原密文，不会使已记住的启动审批失效。</td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
+
+            <div class="api-examples-grid">
+            <div class="api-example-col">
+                <div class="example-label">绑定与移除示例 (POST /api/plugin/v1/targets/update)</div>
+
+    <div class="code-block-container" id="code_43_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_43')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_43" class="language-json">{
+  <span class="tok-key">&quot;targetId&quot;</span>: <span class="tok-str">&quot;7c9e6679-<span class="tok-val">7425</span>-40de-944b-e07fc1f90ae7&quot;</span>,
+  <span class="tok-key">&quot;secretEnv&quot;</span>: [
+    {
+      <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;OPENAI_API_KEY&quot;</span>,
+      <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a82c1d4b70e5a21f849c36e0b712a&quot;</span>
+    },
+    {
+      <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;GH_TOKEN&quot;</span>,
+      <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_7c1d4e02a8f930b516e2c4a98f01d3b6&quot;</span>,
+      <span class="tok-key">&quot;exePath&quot;</span>: <span class="tok-str">&quot;C:\\Program Files\\Git\\cmd\\git.exe&quot;</span>
+    },
+    {
+      <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;LEGACY_TOKEN&quot;</span>,
+      <span class="tok-key">&quot;remove&quot;</span>: <span class="tok-val">true</span>,
+      <span class="tok-key">&quot;allowedExe&quot;</span>: <span class="tok-str">&quot;git.exe&quot;</span>
+    }
+  ]
+}</code></pre>
+    </div>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
         <div class="api-category-header" id="cat-upstream-api-上游节点管理">
             <h3 class="api-cat-title">Upstream API 上游节点管理</h3>
         </div>
@@ -2373,7 +3399,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             
         <div class="api-note-box">
             <span class="note-icon">💡</span>
-            <div class="note-text">⚠️ 首次创建上游节点时，Ghost 会弹出原生安全卡片向用户展示目标代理服务器的 Host、Port 及协议类型。用户确认后方可入库。HTTP 请求客户端必须设置 35~40 秒超时。</div>
+            <div class="note-text">⚠️ 首次创建上游节点时，Ghost 会弹出原生安全卡片向用户展示目标代理服务器的 Host、Port 及协议类型。用户确认后方可入库（HTTP 客户端必须设置 35~40 秒超时）。<br>🔒 <strong>凭据加密落盘</strong>：当 Windows 安全服务 <code>NT SERVICE\GhostProxifier</code> 运行时，节点密码在写入 <code>config.json</code> 前经安全服务以 AES-256-GCM（<code>gcm:v1:...</code>）加密密封（加密失败时 fail-closed 返回 <code>credential_seal_failed</code>，绝不回退明文写入）；同时禁止插件直接传入伪造的 <code>gcm:v1:</code> 前缀字符串（返回 <code>invalid_sealed_credential</code>）。</div>
         </div>
         
 
@@ -2419,7 +3445,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-yes">必填</span></td>
                 <td>-</td>
-                <td>代理协议类型。支持 <code>"socks5"</code>、<code>"http"</code>、<code>"https"</code></td>
+                <td>代理协议类型，支持 <code>"socks5"</code> 或 <code>"http"</code>（大小写不敏感）</td>
             </tr>
             
             <tr>
@@ -2503,21 +3529,27 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 </thead>
                 <tbody>
             <tr>
-                <td><code class="err-code">approval_denied</code></td>
-                <td><span class="err-status">403</span></td>
+                <td><code class="err-code">user_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
                 <td>用户在原生弹窗中拒绝添加该出口节点</td>
             </tr>
             
             <tr>
-                <td><code class="err-code">approval_timeout</code></td>
-                <td><span class="err-status">408</span></td>
-                <td>用户 30 秒内未作答审批超时</td>
+                <td><code class="err-code">approval_timeout / rate_limited</code></td>
+                <td><span class="err-status">JSON / 429</span></td>
+                <td>用户 30 秒内未作答审批超时，或已有 1 个在途审批请求</td>
             </tr>
             
             <tr>
-                <td><code class="err-code">invalid_port</code></td>
-                <td><span class="err-status">400</span></td>
+                <td><code class="err-code">invalid_upstream_address</code></td>
+                <td><span class="err-status">JSON error</span></td>
                 <td>端口号不在 1~65535 合法范围内</td>
+            </tr>
+
+            <tr>
+                <td><code class="err-code">invalid_sealed_credential / credential_seal_failed</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td>传入了伪造的 <code>gcm:v1:</code> 密文前缀，或 Watchdog 安全服务加密密封密码失败（fail-closed 拒绝落明文）</td>
             </tr>
             </tbody>
             </table>
@@ -3004,15 +4036,15 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </tr>
             
             <tr>
-                <td><code class="err-code">approval_denied</code></td>
-                <td><span class="err-status">403</span></td>
+                <td><code class="err-code">user_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
                 <td>用户拒绝了本次外网代理出网请求</td>
             </tr>
             
             <tr>
-                <td><code class="err-code">approval_timeout</code></td>
-                <td><span class="err-status">408</span></td>
-                <td>用户 30 秒内未点击确认，出网申请超时作废</td>
+                <td><code class="err-code">approval_timeout / rate_limited</code></td>
+                <td><span class="err-status">JSON / 429</span></td>
+                <td>用户 30 秒内未点击确认超时作废，或当前已有 1 个在途审批请求</td>
             </tr>
             
             <tr>
@@ -3420,7 +4452,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </div>
             <div class="api-header-right">
                 <span class="doc-badge badge-purple">ghost.stats.v1</span>
-                <span class="doc-badge badge-blue">低敏感 (剔除 env 凭据)</span>
+                <span class="doc-badge badge-blue">低敏感 (剔除 env 与 args)</span>
                 <span class="doc-badge badge-green">⚡ 免二次审批</span>
             </div>
         </div>
@@ -3430,7 +4462,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             
         <div class="api-note-box">
             <span class="note-icon">💡</span>
-            <div class="note-text">🔒 <strong>脱敏策略</strong>：返回的 groups 进程组中，环境变量 <code>env</code> 字段会被服务端物理剔除，防止敏感环境变量通过 stats 监控接口泄露。</div>
+            <div class="note-text">🔒 <strong>脱敏策略</strong>：返回的 <code>groups</code> 进程组中，环境变量 <code>env</code> 与启动参数 <code>args</code> 字段均会被服务端物理剔除，防止敏感参数或环境变量通过 stats 监控接口泄露。</div>
         </div>
         
 
@@ -3638,7 +4670,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             
         <div class="api-note-box">
             <span class="note-icon">💡</span>
-            <div class="note-text">🔒 <strong>平面分级安全防线</strong>：<br>1. <strong>控制平面 (Control Plane)</strong>：仅需 <code>ghost.events.v1</code>，可接收节点变更、进程启停与系统 Toast。<br>2. <strong>数据平面 (Data Plane)</strong>：如需接收敏感网络明细（如实时 DNS 解析域名明文、出网目标 IP:Port），<strong>必须显式申请细粒度 <code>events.read.data</code> 权限</strong>，否则数据流中自动屏蔽所有数据面事件。<br>3. <strong>断线续传</strong>：支持通过请求头 <code>Last-Event-ID: &lt;seq&gt;</code> 或查询参数 <code>?after=&lt;seq&gt;</code> 实现历史无损续传。</div>
+            <div class="note-text">🔒 <strong>平面分级安全防线</strong>：<br>1. <strong>控制平面 (Control Plane)</strong>：仅需 <code>ghost.events.v1</code>，可接收节点变更、进程启停与系统 Toast。<br>2. <strong>审批与借用严格隔离</strong>：<code>PluginApproval</code> 审批弹窗详情（可能含启动参数/环境变量）以及 Target 借用状态信息<strong>仅向宿主 UI 会话投递</strong>，无论是否拥有控制面权限，绝不推送至插件 SSE 流。<br>3. <strong>数据平面 (Data Plane)</strong>：如需接收敏感网络明细（如实时 DNS 解析域名明文、出网目标 IP:Port），<strong>必须显式申请细粒度 <code>events.read.data</code> 权限</strong>，否则数据流中自动屏蔽所有数据面事件。<br>4. <strong>断线续传</strong>：支持通过请求头 <code>Last-Event-ID: &lt;seq&gt;</code> 或查询参数 <code>?after=&lt;seq&gt;</code> 实现历史无损续传。</div>
         </div>
         
 
@@ -3764,143 +4796,90 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
 <div class="api-env-spec-box" id="ghost-env-spec">
     <div class="api-env-title">
         <span class="env-icon">⚙️</span>
-        <span>Ghost 内核专有环境变量规范 (GHOST_* Environment Block)</span>
+        <span>插件 Target 参数、环境变量、目录模板与分流路由安全规范</span>
     </div>
     <p class="api-env-desc">
-        在调用 <code>targets/create</code> 或 <code>targets/launch</code> 传入 <code>env</code> 字典时，除了可以注入目标程序自身需要的普通环境变量（如 <code>APP_ENV=production</code>）外，Ghost 底层接管核心（<code>ghost_core.dll</code>）还原生识别并解析以下 <strong><code>GHOST_*</code> 专有环境变量</strong>，用于动态微调受管进程的路由、DNS 防泄漏与代理协议行为：
+        在调用 <code>targets/create</code> 或 <code>targets/update</code>（含 <code>leaseId</code> 借用目标）配置 <code>exePath</code>、<code>args</code>、<code>env</code> 与 <code>routing</code> 时，Ghost 宿主会执行统一的<strong>注入与越权防护校验</strong>（<code>target_launch_safety</code>）。注意：<strong>代理出口节点与 DNS 模式请通过接口字段 <code>proxyNodeId</code> / <code>dnsMode</code> 配置，严禁试图通过 <code>env</code> 覆盖底层内部 <code>GHOST_*</code> 控制变量</strong>（除下方 3 个显式路由变量外，其余 <code>GHOST_*</code> 键一律被拦截并返回 <code>dangerous_env_denied</code>）。
     </p>
 
     <div class="table-wrapper">
         <table class="doc-table ghost-env-table">
             <thead>
                 <tr>
-                    <th style="width: 22%;">环境变量名 (Key)</th>
-                    <th style="width: 22%;">支持枚举值 / 格式</th>
-                    <th style="width: 14%;">默认值</th>
-                    <th style="width: 42%;">Ghost 底层接管行为与生效语义</th>
+                    <th style="width: 24%;">配置项 / 变量名</th>
+                    <th style="width: 24%;">合法值 / 配额上限</th>
+                    <th style="width: 14%;">违规错误码</th>
+                    <th style="width: 38%;">Ghost 安全校验与生效语义</th>
                 </tr>
             </thead>
             <tbody>
-                <!-- 1. Proxy & Upstream -->
-                <tr class="table-group-header"><td colspan="4">🌐 代理出口与节点重载 (Proxy &amp; Upstream)</td></tr>
-                <tr>
-                    <td><code>GHOST_PROXY_TYPE</code></td>
-                    <td><code>"socks5"</code> | <code>"http"</code></td>
-                    <td><code>"socks5"</code></td>
-                    <td>指定目标外联的上游代理协议类型（大小写不敏感）。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_PROXY</code></td>
-                    <td>IPv4 字符串 (如 <code>"127.0.0.1"</code>)</td>
-                    <td>跟随节点</td>
-                    <td>强制覆盖目标的代理服务器 IP 地址。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_PROXY_PORT</code></td>
-                    <td>数字端口字符串 (如 <code>"10808"</code>)</td>
-                    <td>跟随节点</td>
-                    <td>强制覆盖代理端口号 (1~65535)。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_PROXY_USER</code></td>
-                    <td>UTF-8 字符串</td>
-                    <td>-</td>
-                    <td>代理认证用户名。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_PROXY_PASS</code></td>
-                    <td>UTF-8 字符串</td>
-                    <td>-</td>
-                    <td>代理认证密码（内存中读取，API 监控中恒脱敏）。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_NODE</code></td>
-                    <td>UTF-8 节点显示名</td>
-                    <td>-</td>
-                    <td>注入目标上下文的节点别名标识。</td>
-                </tr>
-
-                <!-- 2. DNS & Security -->
-                <tr class="table-group-header"><td colspan="4">🔒 DNS 加密与严格防泄漏 (DNS &amp; Security)</td></tr>
-                <tr>
-                    <td><code>GHOST_DNS_MODE</code></td>
-                    <td><code>"dot"</code> | <code>"strict"</code> | <code>"system"</code></td>
-                    <td><code>"dot"</code></td>
-                    <td>
-                        DNS 解析模式：<br>
-                        • <code>"dot"</code>: DNS-over-TLS 强加密安全解析（默认 853 端口）<br>
-                        • <code>"strict"</code>: 严格模式，防污染与越权直连阻断<br>
-                        • <code>"system"</code>: 继承系统标准 DNS 解析
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_DNS</code></td>
-                    <td>DNS 服务器 IP (如 <code>"9.9.9.9"</code>)</td>
-                    <td>跟随配置</td>
-                    <td>专用的安全上游 DNS 解析服务器 IP。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_DNS_PORT</code></td>
-                    <td>数字端口字符串 (如 <code>"853"</code> / <code>"53"</code>)</td>
-                    <td><code>"853"</code></td>
-                    <td>上游 DNS 解析服务端口。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_DOH</code></td>
-                    <td>DoH URL (如 <code>"https://dns.google/dns-query"</code>)</td>
-                    <td>-</td>
-                    <td>DoT 解析异常时的备用 DNS-over-HTTPS 安全查询地址。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_STRICT</code></td>
-                    <td><code>"1"</code> | <code>"0"</code></td>
-                    <td><code>"1"</code></td>
-                    <td><strong>Fail-Closed 严格防泄漏开关</strong>。<code>"1"</code> 表示当代理或 DNS 故障时立即切断并拒绝连接，<strong>绝对不向真实本地网络回落直连</strong>；<code>"0"</code> 允许降级直连。</td>
-                </tr>
-
-                <!-- 3. Tunnel & Protocols -->
-                <tr class="table-group-header"><td colspan="4">⚡ 隧道协议与网络特性 (Tunnel &amp; Protocols)</td></tr>
-                <tr>
-                    <td><code>GHOST_UDP</code></td>
-                    <td><code>"1"</code> | <code>"0"</code></td>
-                    <td><code>"1"</code></td>
-                    <td><code>"1"</code> 表示启用 SOCKS5 UDP ASSOCIATE 代理隧道，全面接管 WebRTC 与 UDP 流量；<code>"0"</code> 禁用 UDP 代理。</td>
-                </tr>
-                <tr>
-                    <td><code>GHOST_SYNC</code></td>
-                    <td><code>"1"</code> | <code>"0"</code></td>
-                    <td><code>"1"</code></td>
-                    <td><code>"1"</code> 强制首次发送流量前完成 Winsock 管道安全同步握手。</td>
-                </tr>
-
-                <!-- 4. Routing Policy -->
-                <tr class="table-group-header"><td colspan="4">🔀 进程与域名分流规则 (Routing Policy)</td></tr>
+                <!-- 1. Allowed GHOST_ROUTE_* Routing Vars -->
+                <tr class="table-group-header"><td colspan="4">🔀 1. 插件可写的分流路由变量（仅限以下 3 个 <code>GHOST_ROUTE_*</code> 键，借用目标亦可传 <code>routing</code> 对象）</td></tr>
                 <tr>
                     <td><code>GHOST_ROUTE_PROCESS</code></td>
-                    <td>分号分隔规则 (如 <code>"git.exe=direct;*=upstream"</code>)</td>
-                    <td>-</td>
-                    <td>目标衍生子进程的动态继承分流规则。</td>
+                    <td><code>;</code> 分隔 <code>匹配式=direct|upstream|block</code>（≤ 16384B，禁止 <code>%VAR%</code>）</td>
+                    <td><code>invalid_routing</code></td>
+                    <td>按子进程名分流（如 <code>"git.exe=upstream;*=direct"</code>），借用目标对应 <code>routing.processRules</code>。传空串清空该组名单。</td>
                 </tr>
                 <tr>
                     <td><code>GHOST_ROUTE_DOMAIN</code></td>
-                    <td>分号分隔规则 (如 <code>"*.internal=direct;*ads*=block;*=upstream"</code>)</td>
-                    <td>-</td>
-                    <td>细粒度域名黑白名单与分流策略。</td>
+                    <td><code>;</code> 分隔 <code>匹配式=direct|upstream|block</code>（≤ 16384B，禁止 <code>%VAR%</code>）</td>
+                    <td><code>invalid_routing</code></td>
+                    <td>按目标域名分流（如 <code>"*.example.com=upstream;*.internal=direct"</code>），借用目标对应 <code>routing.domainRules</code>。</td>
                 </tr>
                 <tr>
                     <td><code>GHOST_ROUTE_DEFAULT</code></td>
-                    <td><code>"upstream"</code> | <code>"direct"</code></td>
-                    <td><code>"upstream"</code></td>
-                    <td>无规则匹配时的默认回退路由方向。</td>
+                    <td><code>"direct"</code> | <code>"upstream"</code> | <code>"block"</code></td>
+                    <td><code>invalid_routing</code></td>
+                    <td>无规则匹配时的默认回退路由动作，借用目标对应 <code>routing.defaultAction</code>。</td>
                 </tr>
 
-                <!-- 5. Logging & Diagnostics -->
-                <tr class="table-group-header"><td colspan="4">📊 日志等级与诊断 (Logging &amp; Diagnostics)</td></tr>
+                <!-- 2. Allowed Directory Template Vars -->
+                <tr class="table-group-header"><td colspan="4">📁 2. <code>env</code> 值目录模板白名单（仅允许以下 6 个 <code>%VAR%</code> 模板）</td></tr>
                 <tr>
-                    <td><code>GHOST_LOG_LEVEL</code></td>
-                    <td><code>"debug"</code> | <code>"info"</code> | <code>"warn"</code> | <code>"error"</code></td>
-                    <td><code>"info"</code></td>
-                    <td>注入到目标内部 NetLog 钩子的日志过滤门限。</td>
+                    <td><code>%TEMP%</code> / <code>%TMP%</code><br><code>%USERPROFILE%</code><br><code>%LOCALAPPDATA%</code><br><code>%APPDATA%</code><br><code>%PROGRAMDATA%</code></td>
+                    <td>合乎环境变量名形态的 <code>%VAR%</code> 引用仅放行此 6 项；展开后单值 ≤ 16384B</td>
+                    <td><code>dangerous_env_denied</code></td>
+                    <td>插件发起启动时，宿主在<strong>弹出审批前一次性展开并冻结</strong>这 6 个目录模板（Win32 启动跳过二次展开），保证用户审批看到的值与实际启动值完全一致。引用其他系统/内部变量被拒；普通非变量 <code>%</code> 字面量（如 <code>%20...%21</code>、<code>%Y-%m-%d</code>、<code>"50% to 100%"</code>）原样放行。UWP/包激活应用读取字面值，请直接传已展开路径。</td>
+                </tr>
+
+                <!-- 3. Blocked Env Keys -->
+                <tr class="table-group-header"><td colspan="4">🚫 3. 禁止写入的危险环境变量黑名单（大小写不敏感匹配，单 Target 合并后上限 64 项）</td></tr>
+                <tr>
+                    <td>其他全部 <code>GHOST_*</code> 内部键</td>
+                    <td>如 <code>GHOST_PROXY*</code>、<code>GHOST_DNS*</code>、<code>GHOST_STRICT</code>、<code>GHOST_UDP</code>、<code>GHOST_SYNC</code>、<code>GHOST_BROKER_TOKEN</code>、<code>GHOST_SECRET_*</code></td>
+                    <td><code>dangerous_env_denied</code></td>
+                    <td>由宿主按 <code>proxyNodeId</code>、<code>dnsMode</code>、<code>secretEnv</code> 及全局安全策略统一受控下发，禁止插件通过 <code>env</code> 篡改或绕过。</td>
+                </tr>
+                <tr>
+                    <td>注入 / 加载器 / 信任链劫持键</td>
+                    <td><code>PATH</code>、<code>PATHEXT</code>、<code>COMSPEC</code>、<code>WINDIR</code>、<code>SYSTEMROOT</code>、<code>APPDATA</code>、<code>LOCALAPPDATA</code>、<code>USERPROFILE</code>、<code>TEMP</code>/<code>TMP</code>、<code>PSMODULEPATH</code>、<code>WSLENV</code>、<code>NODE_OPTIONS</code>、<code>NODE_TLS_REJECT_UNAUTHORIZED</code>、<code>ELECTRON_RUN_AS_NODE</code>、<code>LD_PRELOAD</code>、<code>DYLD_INSERT_LIBRARIES</code>、<code>PYTHONPATH</code>、<code>JAVA_TOOL_OPTIONS</code>、<code>DOTNET_STARTUP_HOOKS</code>、<code>DOTNET_DIAGNOSTIC_PORTS</code>、<code>COR_PROFILER*</code>、<code>COMPLUS_*</code>、<code>LUA_*</code>、<code>OPENSSL_CONF</code>、<code>GIT_SSH_COMMAND</code>、<code>GIT_CONFIG_GLOBAL</code> 等</td>
+                    <td><code>dangerous_env_denied</code></td>
+                    <td>拦截 DLL/代码预加载、路径劫持与 TLS 信任链绕过。普通业务变量放行；<code>update</code> 时传 <code>""</code> 可删除既有键（包括清理存量禁用键）。敏感 API Key / Token 请务必改用 v1.3.0+ 只写保险箱 <code>secretEnv</code>！</td>
+                </tr>
+
+                <!-- 4. Args & Interpreter Rules -->
+                <tr class="table-group-header"><td colspan="4">🛡️ 4. 启动参数 (<code>args</code>) 黑名单与解释器 / LOLBins 约束</td></tr>
+                <tr>
+                    <td>危险开关黑名单</td>
+                    <td>字符串或数组（≤ 128 项，序列化 ≤ 8192B，禁止 <code>\r</code>/<code>\n</code>/<code>\0</code>）；Windows 下 <code>--</code> / <code>-</code> / <code>/</code> 前缀等效拦截</td>
+                    <td><code>dangerous_args_denied</code></td>
+                    <td>拦截远程调试（<code>--inspect*</code>、<code>--remote-debugging-*</code>）、启动器劫持（<code>--gpu-launcher</code>、<code>--renderer-cmd-prefix</code>、<code>--load-extension</code>、<code>--js-flags</code>）、代理/DNS/TLS/沙箱绕过（<code>--proxy-server</code>、<code>--proxy-pac-url</code>、<code>--host-resolver-rules</code>、<code>--ignore-certificate-errors</code>、<code>--disable-web-security</code>、<code>--no-sandbox</code>）、Node/V8 预加载（<code>--require</code>/<code>--eval</code>）、Shell 执行（<code>-Command</code>/<code>-EncodedCommand</code>、<code>/c</code>/<code>/k</code>）及 JVM Agent（<code>-javaagent</code>、<code>-Xbootclasspath*</code>）。</td>
+                </tr>
+                <tr>
+                    <td>终端 / 解释器 / 脚本与 LOLBins</td>
+                    <td><code>cmd</code>、<code>powershell</code>/<code>pwsh*</code>、<code>python*</code>、<code>node</code>、<code>deno</code>、<code>bun</code>、<code>java</code>、<code>bash</code>、<code>wsl</code> 等；以及脚本/8.3短名/LOLBins</td>
+                    <td><code>dangerous_args_denied</code></td>
+                    <td>识别出的终端与脚本解释器仅允许各自无参信息/安全启动开关（如 <code>cmd</code> 的 <code>/d</code>、PowerShell 的 <code>-noprofile</code>、Node 的 <code>--version</code>）；批处理/脚本文件（<code>.bat</code>/<code>.cmd</code>/<code>.ps1</code>/<code>.vbs</code>/<code>.js</code>/<code>.hta</code> 等）、未展开的 8.3 短名及内置 LOLBins（<code>mshta</code>/<code>rundll32</code>/<code>regsvr32</code>/<code>wt</code>/<code>conhost</code>/<code>msiexec</code>/<code>certutil</code> 等）<strong>禁止传递任何参数</strong>（仅允许空参数）。</td>
+                </tr>
+
+                <!-- 5. Path & AutoLaunch -->
+                <tr class="table-group-header"><td colspan="4">🔒 5. <code>exePath</code> 与开机自启 (<code>autoLaunch</code>) 约束</td></tr>
+                <tr>
+                    <td><code>exePath</code> &amp; <code>autoLaunch</code></td>
+                    <td>路径 ≤ 4096B；所有插件创建或借用中的目标恒禁止 <code>autoLaunch: true</code></td>
+                    <td><code>invalid_exe_path</code><br><code>plugin_target_auto_launch_denied</code></td>
+                    <td><code>exePath</code> 禁止引号、换行、NUL、路径段尾随 <code>.</code>/空格及非盘符 NTFS ADS（<code>:</code>）；插件创建和借用中的目标禁止开启自启，且不会被 <code>AutoLaunchScheduler</code> 自动拉起。</td>
                 </tr>
             </tbody>
         </table>
@@ -3986,7 +4965,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                 <div class="repo-meta-list">
                     <div class="rm-item">📦 <strong>核心打包工具</strong>: <code>tools/plugin/gpkg.py</code></div>
                     <div class="rm-item">🔑 <strong>签名校验脚本</strong>: <code>tools/plugin/sign.ps1</code></div>
-                    <div class="rm-item">📑 <strong>全景协议规范</strong>: <code>docs/plugin-sdk/developer-guide.md</code></div>
+                    <div class="rm-item">📑 <strong>全景协议规范</strong>: <code>docs/plugin-sdk/developer-guide.md</code> 与 <code>spec-target-borrowing.md</code></div>
                 </div>
                 
     <div class="code-block-container" id="code_27_wrap">
@@ -4128,7 +5107,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                 <div class="step-info">
                     <div class="step-title">使用 ghost-plugin-sdk 本地打包</div>
                     <div class="step-desc">
-                        克隆 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk" target="_blank" class="doc-link">ghost-plugin-sdk</a> 后，使用其中的 <code>tools/plugin/gpkg.py</code> 打包源码（注意：<code>--out</code> 必须指向源码目录之外，<code>--min-app-version</code> 必须指定为 <code>1.2.2</code> 或更高）：
+                        克隆 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk" target="_blank" class="doc-link">ghost-plugin-sdk</a> 后，使用其中的 <code>tools/plugin/gpkg.py</code> 打包源码（注意：<code>--out</code> 必须指向源码目录之外；基础 v1 权限组需指定 <code>--min-app-version 1.2.2</code> 或更高，<strong>若声明了 <code>ghost.target.borrow.v1</code> 或 <code>ghost.secret_env.v1</code> 则必须指定 <code>--min-app-version 1.3.0</code> 或更高</strong>，否则打包会直接报错 <code>min_app_version_too_low</code>）：
                         
     <div class="code-block-container" id="code_31_wrap">
         <div class="code-header">
@@ -4143,7 +5122,11 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                 <span class="copy-text">复制代码</span>
             </button>
         </div>
-        <pre><code id="code_31" class="language-bash"><span class="tok-kw">python</span> path/to/ghost-plugin-sdk/tools/plugin/gpkg.py pack <span class="tok-flag">--src</span> . <span class="tok-flag">--out</span> ../dist <span class="tok-flag">--min-app-version</span> 1.2.2</code></pre>
+        <pre><code id="code_31" class="language-bash"><span class="tok-comment"># 基础 v1 权限组（ghost.target.v1 / upstream / egress / stats / events / ui / log）：</span>
+<span class="tok-kw">python</span> path/to/ghost-plugin-sdk/tools/plugin/gpkg.py pack <span class="tok-flag">--src</span> . <span class="tok-flag">--out</span> ../dist <span class="tok-flag">--min-app-version</span> 1.2.2
+
+<span class="tok-comment"># 若 manifest.json 声明了 ghost.target.borrow.v1（目标借用）或 ghost.secret_env.v1（只写凭据保险箱）：</span>
+<span class="tok-kw">python</span> path/to/ghost-plugin-sdk/tools/plugin/gpkg.py pack <span class="tok-flag">--src</span> . <span class="tok-flag">--out</span> ../dist <span class="tok-flag">--min-app-version</span> 1.3.0</code></pre>
     </div>
     
                     </div>
@@ -4160,7 +5143,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                 <div class="step-num">4</div>
                 <div class="step-info">
                     <div class="step-title">验证权限弹窗与优雅退出</div>
-                    <div class="step-desc">在界面中点击“启用”，观察原生权限确认卡片、stdin 握手是否成功、UI 嵌入是否正常展示，以及禁用时是否能在 3 秒内优雅退出。</div>
+                    <div class="step-desc">在界面中点击“启用”，观察原生权限确认卡片、stdin 握手是否成功、插件中心卡片与应用管理底部抽屉悬浮窗的嵌入式 UI 展示是否正常、精确启动审批弹窗行为是否正确，以及禁用时是否能在 3 秒内优雅退出并切回 <code>stopped</code> 状态。</div>
                 </div>
             </div>
         </div>
@@ -4207,7 +5190,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                     </tr>
                     <tr>
                         <td><strong>4. 权限合规说明</strong></td>
-                        <td>逐项说明清单中申请权限（尤其是 <code>ghost.egress.v1</code> 或 <code>events.read.data</code>）的具体业务必要性。</td>
+                        <td>逐项说明清单中申请权限（尤其是 <code>ghost.egress.v1</code>、<code>ghost.target.borrow.v1</code>、<code>ghost.secret_env.v1</code> 或 <code>events.read.data</code>）的具体业务必要性。</td>
                     </tr>
                     <tr>
                         <td><strong>5. 联系人信息</strong></td>
@@ -4342,100 +5325,101 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                 <span class="copy-text">复制代码</span>
             </button>
         </div>
-        <pre><code id="code_33" class="language-python"><span class=<span class="tok-str">"tok-kw"</span>>import</span> json
-<span class=<span class="tok-str">"tok-kw"</span>>import</span> os
-<span class=<span class="tok-str">"tok-kw"</span>>import</span> sys
-<span class=<span class="tok-str">"tok-kw"</span>>import</span> threading
-<span class=<span class="tok-str">"tok-kw"</span>>import</span> time
-<span class=<span class="tok-str">"tok-kw"</span>>import</span> urllib.request
-<span class=<span class="tok-str">"tok-kw"</span>>import</span> urllib.error
+        <pre><code id="code_33" class="language-python"><span class="tok-kw">import</span> json
+<span class="tok-kw">import</span> os
+<span class="tok-kw">import</span> sys
+<span class="tok-kw">import</span> threading
+<span class="tok-kw">import</span> time
+<span class="tok-kw">import</span> urllib.request
+<span class="tok-kw">import</span> urllib.error
 
-<span class=<span class="tok-str">"tok-kw"</span>>class</span> GhostPlugin:
-    <span class=<span class="tok-str">"tok-kw"</span>>def</span> <span class="tok-fn">__init__</span>(self):
-        self.running = <span class=<span class="tok-str">"tok-kw"</span>>True</span>
-        self.api_base = <span class=<span class="tok-str">"tok-kw"</span>>None</span>
-        self.token = <span class=<span class="tok-str">"tok-kw"</span>>None</span>
-        self.plugin_id = <span class=<span class="tok-str">"tok-kw"</span>>None</span>
-        self.data_dir = <span class=<span class="tok-str">"tok-kw"</span>>None</span>
-        self.stop_event_name = <span class=<span class="tok-str">"tok-kw"</span>>None</span>
+<span class="tok-kw">class</span> GhostPlugin:
+    <span class="tok-kw">def</span> <span class="tok-fn">__init__</span>(self):
+        self.running = <span class="tok-kw">True</span>
+        self.api_base = <span class="tok-kw">None</span>
+        self.token = <span class="tok-kw">None</span>
+        self.plugin_id = <span class="tok-kw">None</span>
+        self.data_dir = <span class="tok-kw">None</span>
+        self.stop_event_name = <span class="tok-kw">None</span>
 
-    <span class=<span class="tok-str">"tok-kw"</span>>def</span> <span class="tok-fn">call_api</span>(self, path: str, method: str = <span class="tok-str">&quot;GET&quot;</span>, payload: dict = <span class=<span class="tok-str">"tok-kw"</span>>None</span>, timeout: int = <span class="tok-num">5</span>):
-        <span class="tok-str">&quot;&quot;</span>&quot;
+    <span class="tok-kw">def</span> <span class="tok-fn">call_api</span>(self, path: str, method: str = <span class="tok-str">&quot;GET&quot;</span>, payload: dict = <span class="tok-kw">None</span>, timeout: int = <span class="tok-num">5</span>):
+        <span class="tok-str">&quot;&quot;&quot;
         统一 API 请求封装
-        - 常规查询接口 timeout 默认设为 <span class="tok-num">5</span> 秒
-        - 高危审批接口 (如 target/launch, upstream/create) timeout 必须传入 <span class="tok-num">35</span>~<span class="tok-num">40</span> 秒以等待用户决策
-        <span class="tok-str">&quot;&quot;</span>&quot;
-        <span class=<span class="tok-str">"tok-kw"</span>>if</span> not self.api_base or not self.token:
-            <span class=<span class="tok-str">"tok-kw"</span>>return</span> <span class=<span class="tok-str">"tok-kw"</span>>None</span>
-        url = f<span class="tok-str">&quot;{self.api_base}{path}&quot;</span>
+        - 常规查询与配置接口 timeout 默认设为 5 秒
+        - 高危审批接口 (targets/launch, targets/borrow, upstream/create, tunnel/connect)
+          timeout 必须传入 35~40 秒以等待用户人工决策（审批超时上限 30 秒）
+        &quot;&quot;&quot;</span>
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> self.api_base <span class="tok-kw">or</span> <span class="tok-kw">not</span> self.token:
+            <span class="tok-kw">return</span> <span class="tok-kw">None</span>
+        url = <span class="tok-str">f&quot;{self.api_base}{path}&quot;</span>
         headers = {
             <span class="tok-str">&quot;Content-Type&quot;</span>: <span class="tok-str">&quot;application/json&quot;</span>,
             <span class="tok-str">&quot;X-Ghost-Plugin-Token&quot;</span>: self.token
         }
-        data = json.<span class="tok-fn">dumps</span>(payload).<span class="tok-fn">encode</span>(<span class="tok-str">&quot;utf-<span class="tok-num">8</span>&quot;</span>) <span class=<span class="tok-str">"tok-kw"</span>>if</span> payload is not <span class=<span class="tok-str">"tok-kw"</span>>None</span> <span class=<span class="tok-str">"tok-kw"</span>>else</span> <span class=<span class="tok-str">"tok-kw"</span>>None</span>
+        data = json.<span class="tok-fn">dumps</span>(payload).<span class="tok-fn">encode</span>(<span class="tok-str">&quot;utf-8&quot;</span>) <span class="tok-kw">if</span> payload <span class="tok-kw">is not None</span> <span class="tok-kw">else</span> <span class="tok-kw">None</span>
         req = urllib.request.<span class="tok-fn">Request</span>(url, data=data, headers=headers, method=method)
-        <span class=<span class="tok-str">"tok-kw"</span>>try</span>:
-            <span class=<span class="tok-str">"tok-kw"</span>>with</span> urllib.request.<span class="tok-fn">urlopen</span>(req, timeout=timeout) <span class=<span class="tok-str">"tok-kw"</span>>as</span> resp:
-                raw = resp.<span class="tok-fn">read</span>().<span class="tok-fn">decode</span>(<span class="tok-str">&quot;utf-<span class="tok-num">8</span>&quot;</span>)
-                <span class=<span class="tok-str">"tok-kw"</span>>return</span> json.<span class="tok-fn">loads</span>(raw) <span class=<span class="tok-str">"tok-kw"</span>>if</span> raw <span class=<span class="tok-str">"tok-kw"</span>>else</span> {}
-        <span class=<span class="tok-str">"tok-kw"</span>>except</span> urllib.error.HTTPError <span class=<span class="tok-str">"tok-kw"</span>>as</span> e:
-            <span class=<span class="tok-str">"tok-kw"</span>>if</span> e.code == <span class="tok-num">429</span>:
+        <span class="tok-kw">try</span>:
+            <span class="tok-kw">with</span> urllib.request.<span class="tok-fn">urlopen</span>(req, timeout=timeout) <span class="tok-kw">as</span> resp:
+                raw = resp.<span class="tok-fn">read</span>().<span class="tok-fn">decode</span>(<span class="tok-str">&quot;utf-8&quot;</span>)
+                <span class="tok-kw">return</span> json.<span class="tok-fn">loads</span>(raw) <span class="tok-kw">if</span> raw <span class="tok-kw">else</span> {}
+        <span class="tok-kw">except</span> urllib.error.HTTPError <span class="tok-kw">as</span> e:
+            <span class="tok-kw">if</span> e.code == <span class="tok-num">429</span>:
                 time.<span class="tok-fn">sleep</span>(<span class="tok-num">2</span>)
-            <span class=<span class="tok-str">"tok-kw"</span>>elif</span> e.code <span class=<span class="tok-str">"tok-kw"</span>>in</span> (<span class="tok-num">401</span>, <span class="tok-num">403</span>):
-                self.running = <span class=<span class="tok-str">"tok-kw"</span>>False</span>
-            <span class=<span class="tok-str">"tok-kw"</span>>return</span> <span class=<span class="tok-str">"tok-kw"</span>>None</span>
-        <span class=<span class="tok-str">"tok-kw"</span>>except</span> Exception:
-            <span class=<span class="tok-str">"tok-kw"</span>>return</span> <span class=<span class="tok-str">"tok-kw"</span>>None</span>
+            <span class="tok-kw">elif</span> e.code <span class="tok-kw">in</span> (<span class="tok-num">401</span>, <span class="tok-num">403</span>):
+                self.running = <span class="tok-kw">False</span>
+            <span class="tok-kw">return</span> <span class="tok-kw">None</span>
+        <span class="tok-kw">except</span> Exception:
+            <span class="tok-kw">return</span> <span class="tok-kw">None</span>
 
-    <span class=<span class="tok-str">"tok-kw"</span>>def</span> <span class="tok-fn">log_to_ghost</span>(self, message: str, level: str = <span class="tok-str">&quot;info&quot;</span>):
-        <span class="tok-str">&quot;&quot;</span><span class="tok-str">&quot;通过 API 向 Ghost 主日志写入审计记录&quot;</span><span class="tok-str">&quot;&quot;</span>
+    <span class="tok-kw">def</span> <span class="tok-fn">log_to_ghost</span>(self, message: str, level: str = <span class="tok-str">&quot;info&quot;</span>):
+        <span class="tok-str">&quot;&quot;&quot;通过 API 向 Ghost 主日志写入审计记录&quot;&quot;&quot;</span>
         self.<span class="tok-fn">call_api</span>(<span class="tok-str">&quot;/api/plugin/v1/log/ingest&quot;</span>, method=<span class="tok-str">&quot;POST&quot;</span>, payload={
             <span class="tok-str">&quot;level&quot;</span>: level,
             <span class="tok-str">&quot;message&quot;</span>: message
         }, timeout=<span class="tok-num">5</span>)
 
-    <span class=<span class="tok-str">"tok-kw"</span>>def</span> <span class="tok-fn">show_toast</span>(self, title: str, message: str, level: str = <span class="tok-str">&quot;info&quot;</span>):
-        <span class="tok-str">&quot;&quot;</span><span class="tok-str">&quot;向 Ghost 宿主界面发送纯文本 Toast 弹窗&quot;</span><span class="tok-str">&quot;&quot;</span>
+    <span class="tok-kw">def</span> <span class="tok-fn">show_toast</span>(self, title: str, message: str, level: str = <span class="tok-str">&quot;info&quot;</span>):
+        <span class="tok-str">&quot;&quot;&quot;向 Ghost 宿主界面发送纯文本 Toast 弹窗&quot;&quot;&quot;</span>
         self.<span class="tok-fn">call_api</span>(<span class="tok-str">&quot;/api/plugin/v1/ui/toast&quot;</span>, method=<span class="tok-str">&quot;POST&quot;</span>, payload={
             <span class="tok-str">&quot;title&quot;</span>: title,
             <span class="tok-str">&quot;message&quot;</span>: message,
             <span class="tok-str">&quot;level&quot;</span>: level
         }, timeout=<span class="tok-num">5</span>)
 
-    <span class=<span class="tok-str">"tok-kw"</span>>def</span> <span class="tok-fn">perform_health_check</span>(self):
-        <span class="tok-str">&quot;&quot;</span><span class="tok-str">&quot;核心业务循环：周期性检查受管目标&quot;</span><span class="tok-str">&quot;&quot;</span>
-        <span class=<span class="tok-str">"tok-kw"</span>>while</span> self.running:
+    <span class="tok-kw">def</span> <span class="tok-fn">perform_health_check</span>(self):
+        <span class="tok-str">&quot;&quot;&quot;核心业务循环：周期性检查受管目标&quot;&quot;&quot;</span>
+        <span class="tok-kw">while</span> self.running:
             res = self.<span class="tok-fn">call_api</span>(<span class="tok-str">&quot;/api/plugin/v1/stats/overview&quot;</span>, method=<span class="tok-str">&quot;GET&quot;</span>, timeout=<span class="tok-num">5</span>)
-            <span class=<span class="tok-str">"tok-kw"</span>>if</span> res and res.<span class="tok-fn">get</span>(<span class="tok-str">&quot;status&quot;</span>) == <span class="tok-str">&quot;ok&quot;</span>:
+            <span class="tok-kw">if</span> res <span class="tok-kw">and</span> res.<span class="tok-fn">get</span>(<span class="tok-str">&quot;status&quot;</span>) == <span class="tok-str">&quot;ok&quot;</span>:
                 groups = res.<span class="tok-fn">get</span>(<span class="tok-str">&quot;groups&quot;</span>, [])
-                self.<span class="tok-fn">log_to_ghost</span>(f<span class="tok-str">&quot;Active targets under inspection: {<span class="tok-fn">len</span>(groups)}&quot;</span>)
+                self.<span class="tok-fn">log_to_ghost</span>(<span class="tok-str">f&quot;Active targets under inspection: {len(groups)}&quot;</span>)
 
-            <span class="tok-comment"># 每 <span class="tok-num">10</span> 秒巡检一次，支持快速退出</span>
-            <span class=<span class="tok-str">"tok-kw"</span>>for</span> _ <span class=<span class="tok-str">"tok-kw"</span>>in</span> <span class="tok-fn">range</span>(<span class="tok-num">10</span>):
-                <span class=<span class="tok-str">"tok-kw"</span>>if</span> not self.running:
-                    <span class=<span class="tok-str">"tok-kw"</span>>break</span>
+            <span class="tok-comment"># 每 10 秒巡检一次，支持快速退出</span>
+            <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">10</span>):
+                <span class="tok-kw">if</span> <span class="tok-kw">not</span> self.running:
+                    <span class="tok-kw">break</span>
                 time.<span class="tok-fn">sleep</span>(<span class="tok-num">1</span>)
 
-    <span class=<span class="tok-str">"tok-kw"</span>>def</span> <span class="tok-fn">listen_stop_signal</span>(self):
-        <span class="tok-str">&quot;&quot;</span><span class="tok-str">&quot;监听 Windows 命名停止事件以实现优雅退出&quot;</span><span class="tok-str">&quot;&quot;</span>
-        <span class=<span class="tok-str">"tok-kw"</span>>if</span> not self.stop_event_name:
-            <span class=<span class="tok-str">"tok-kw"</span>>return</span>
-        <span class=<span class="tok-str">"tok-kw"</span>>try</span>:
-            <span class=<span class="tok-str">"tok-kw"</span>>import</span> ctypes
-            kernel32 = ctypes.<span class="tok-fn">WinDLL</span>(<span class="tok-str">&quot;kernel32&quot;</span>, use_last_error=<span class=<span class="tok-str">"tok-kw"</span>>True</span>)
+    <span class="tok-kw">def</span> <span class="tok-fn">listen_stop_signal</span>(self):
+        <span class="tok-str">&quot;&quot;&quot;监听 Windows 命名停止事件以实现优雅退出&quot;&quot;&quot;</span>
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> self.stop_event_name:
+            <span class="tok-kw">return</span>
+        <span class="tok-kw">try</span>:
+            <span class="tok-kw">import</span> ctypes
+            kernel32 = ctypes.<span class="tok-fn">WinDLL</span>(<span class="tok-str">&quot;kernel32&quot;</span>, use_last_error=<span class="tok-kw">True</span>)
             <span class="tok-comment"># SYNCHRONIZE = 0x00100000</span>
-            event_handle = kernel32.<span class="tok-fn">OpenEventW</span>(0x00100000, <span class=<span class="tok-str">"tok-kw"</span>>False</span>, self.stop_event_name)
-            <span class=<span class="tok-str">"tok-kw"</span>>if</span> event_handle:
-                kernel32.<span class="tok-fn">WaitForSingleObject</span>(event_handle, 0xFFFFFFFF)
-                self.running = <span class=<span class="tok-str">"tok-kw"</span>>False</span>
+            event_handle = kernel32.<span class="tok-fn">OpenEventW</span>(<span class="tok-num">0x00100000</span>, <span class="tok-kw">False</span>, self.stop_event_name)
+            <span class="tok-kw">if</span> event_handle:
+                kernel32.<span class="tok-fn">WaitForSingleObject</span>(event_handle, <span class="tok-num">0xFFFFFFFF</span>)
+                self.running = <span class="tok-kw">False</span>
                 kernel32.<span class="tok-fn">CloseHandle</span>(event_handle)
-        <span class=<span class="tok-str">"tok-kw"</span>>except</span> Exception:
-            <span class=<span class="tok-str">"tok-kw"</span>>pass</span>
+        <span class="tok-kw">except</span> Exception:
+            <span class="tok-kw">pass</span>
 
-    <span class=<span class="tok-str">"tok-kw"</span>>def</span> <span class="tok-fn">run_hosted</span>(self):
-        <span class="tok-comment"># <span class="tok-num">1</span>. 严格从 stdin 读取宿主下发的第一行 JSON 握手数据</span>
-        raw_line = sys.stdin.buffer.<span class="tok-fn">readline</span>().<span class="tok-fn">decode</span>(<span class="tok-str">&quot;utf-<span class="tok-num">8</span>&quot;</span>).<span class="tok-fn">strip</span>()
-        <span class=<span class="tok-str">"tok-kw"</span>>if</span> not raw_line:
+    <span class="tok-kw">def</span> <span class="tok-fn">run_hosted</span>(self):
+        <span class="tok-comment"># 1. 严格从 stdin 读取宿主下发的第一行 JSON 握手数据</span>
+        raw_line = sys.stdin.buffer.<span class="tok-fn">readline</span>().<span class="tok-fn">decode</span>(<span class="tok-str">&quot;utf-8&quot;</span>).<span class="tok-fn">strip</span>()
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> raw_line:
             sys.<span class="tok-fn">exit</span>(<span class="tok-num">1</span>)
 
         handshake = json.<span class="tok-fn">loads</span>(raw_line)
@@ -4445,35 +5429,35 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
         self.data_dir = handshake.<span class="tok-fn">get</span>(<span class="tok-str">&quot;dataDir&quot;</span>)
         self.stop_event_name = handshake.<span class="tok-fn">get</span>(<span class="tok-str">&quot;stopEvent&quot;</span>)
 
-        <span class="tok-comment"># <span class="tok-num">2</span>. 立即向 stdout 回写握手成功收据（必须立即 flush，防止宿主超时判定崩溃）</span>
-        <span class="tok-comment"># 注：若清单声明了 ui.embedded: true，回执中还必须携带 uiUrl: <span class="tok-str">&quot;http://<span class="tok-num">127</span>.<span class="tok-num">0</span>.<span class="tok-num">0</span>.<span class="tok-num">1</span>:&lt;port&gt;/&quot;</span></span>
-        receipt = {<span class="tok-str">&quot;v&quot;</span>: <span class="tok-num">1</span>, <span class="tok-str">&quot;ok&quot;</span>: <span class=<span class="tok-str">"tok-kw"</span>>True</span>}
-        sys.stdout.buffer.<span class="tok-fn">write</span>((json.<span class="tok-fn">dumps</span>(receipt) + <span class="tok-str">&quot;\n&quot;</span>).<span class="tok-fn">encode</span>(<span class="tok-str">&quot;utf-<span class="tok-num">8</span>&quot;</span>))
+        <span class="tok-comment"># 2. 立即向 stdout 回写握手成功收据（必须立即 flush，防止宿主超时判定崩溃）</span>
+        <span class="tok-comment"># 注：若清单声明了 ui.embedded: true，回执中还必须携带 uiUrl: &quot;http://127.0.0.1:&lt;port&gt;/&quot;</span>
+        receipt = {<span class="tok-str">&quot;v&quot;</span>: <span class="tok-num">1</span>, <span class="tok-str">&quot;ok&quot;</span>: <span class="tok-kw">True</span>}
+        sys.stdout.buffer.<span class="tok-fn">write</span>((json.<span class="tok-fn">dumps</span>(receipt) + <span class="tok-str">&quot;\n&quot;</span>).<span class="tok-fn">encode</span>(<span class="tok-str">&quot;utf-8&quot;</span>))
         sys.stdout.buffer.<span class="tok-fn">flush</span>()
 
         <span class="tok-comment"># 握手完成，通知前端</span>
         self.<span class="tok-fn">log_to_ghost</span>(<span class="tok-str">&quot;Plugin Flow Guard initialized.&quot;</span>)
         self.<span class="tok-fn">show_toast</span>(<span class="tok-str">&quot;插件已启动&quot;</span>, <span class="tok-str">&quot;流量巡检卫士已进入常驻监控模式。&quot;</span>)
 
-        <span class="tok-comment"># <span class="tok-num">3</span>. 启动停止信号监听线程与工作巡检线程</span>
-        stop_thread = threading.<span class="tok-fn">Thread</span>(target=self.listen_stop_signal, daemon=<span class=<span class="tok-str">"tok-kw"</span>>True</span>)
+        <span class="tok-comment"># 3. 启动停止信号监听线程与工作巡检线程</span>
+        stop_thread = threading.<span class="tok-fn">Thread</span>(target=self.listen_stop_signal, daemon=<span class="tok-kw">True</span>)
         stop_thread.<span class="tok-fn">start</span>()
 
-        worker_thread = threading.<span class="tok-fn">Thread</span>(target=self.perform_health_check, daemon=<span class=<span class="tok-str">"tok-kw"</span>>True</span>)
+        worker_thread = threading.<span class="tok-fn">Thread</span>(target=self.perform_health_check, daemon=<span class="tok-kw">True</span>)
         worker_thread.<span class="tok-fn">start</span>()
 
-        <span class="tok-comment"># <span class="tok-num">4</span>. 主线程保持等待直至停止信号触发</span>
-        <span class=<span class="tok-str">"tok-kw"</span>>while</span> self.running:
-            time.<span class="tok-fn">sleep</span>(<span class="tok-num">0</span>.<span class="tok-num">5</span>)
+        <span class="tok-comment"># 4. 主线程保持等待直至停止信号触发</span>
+        <span class="tok-kw">while</span> self.running:
+            time.<span class="tok-fn">sleep</span>(<span class="tok-num">0.5</span>)
 
         self.<span class="tok-fn">log_to_ghost</span>(<span class="tok-str">&quot;Plugin Flow Guard shutting down gracefully.&quot;</span>)
 
-<span class=<span class="tok-str">"tok-kw"</span>>if</span> __name__ == <span class="tok-str">&quot;__main__&quot;</span>:
+<span class="tok-kw">if</span> __name__ == <span class="tok-str">&quot;__main__&quot;</span>:
     <span class="tok-comment"># 根据环境变量判断是运行在 Ghost 宿主环境下还是独立单机运行</span>
-    <span class=<span class="tok-str">"tok-kw"</span>>if</span> <span class="tok-str">&quot;GHOST_PLUGIN_ID&quot;</span> <span class=<span class="tok-str">"tok-kw"</span>>in</span> os.environ:
+    <span class="tok-kw">if</span> <span class="tok-str">&quot;GHOST_PLUGIN_ID&quot;</span> <span class="tok-kw">in</span> os.environ:
         app = <span class="tok-fn">GhostPlugin</span>()
         app.<span class="tok-fn">run_hosted</span>()
-    <span class=<span class="tok-str">"tok-kw"</span>>else</span>:
+    <span class="tok-kw">else</span>:
         <span class="tok-fn">print</span>(<span class="tok-str">&quot;[Standalone Mode] Ghost environment not detected. Running offline.&quot;</span>)</code></pre>
     </div>
     
@@ -4498,35 +5482,41 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
             
         <div class="doc-badge-pill">安全开发规范</div>
         <h2 class="section-title">七、 总结与最佳实践准则</h2>
-        <p class="section-lead">在开发与向官方提交插件前，请务必核对以下 5 条核心准则：</p>
+        <p class="section-lead">在开发与向官方提交插件前，请务必核对以下 6 条核心准则：</p>
 
         <div class="bp-grid">
             <div class="bp-card">
                 <div class="bp-badge">准则 01</div>
-                <h4 class="bp-title">Token 永不落盘</h4>
-                <p class="bp-desc">切忌将 <code>token</code> 输出至普通日志、写到本地临时文件或放入命令行参数。Token 只应存在于插件进程的受保护内存中，进程退出即销毁。</p>
+                <h4 class="bp-title">Token 永不落盘 · 敏感凭据走只写保险箱</h4>
+                <p class="bp-desc">切忌将插件 <code>token</code> 输出至日志、临时文件或命令行参数。需要向目标程序注入 API Key / PAT 等敏感环境变量时，请使用 v1.3.0+ 的 <code>ghost.secret_env.v1</code> 保险箱与 <code>secretEnv</code>（按目标 exe SHA-256 绑定且禁止子进程继承），切勿明文写入普通 <code>env</code>。</p>
             </div>
 
             <div class="bp-card">
                 <div class="bp-badge">准则 02</div>
-                <h4 class="bp-title">UI 严格跨源隔绝</h4>
-                <p class="bp-desc">UI 网页如需访问 Ghost 数据，必须请求插件自己的 HTTP 服务由插件代调，严禁将 Token 传入 iframe。内置 Web 服务必须配置 <code>frame-ancestors</code> 与 Host 头校验。</p>
+                <h4 class="bp-title">UI 严格跨源隔绝并适配窄窗抽屉</h4>
+                <p class="bp-desc">UI 网页如需访问 Ghost 数据，必须请求插件自己的 HTTP 服务由插件代调，严禁将 Token 传入 iframe。内置 Web 服务必须配置 <code>frame-ancestors</code> 与 Host 头校验，并兼容应用管理底部插件抽屉的 <code>420×480px</code> 悬浮弹窗布局。</p>
             </div>
 
             <div class="bp-card">
                 <div class="bp-badge">准则 03</div>
                 <h4 class="bp-title">Fail-Closed 永不回落直连</h4>
-                <p class="bp-desc">网络代理隧道建立失败时，直接切断连接，<strong>绝对不可擅自回退为本地直连</strong>，以免造成真实环境下的真实真实 IP 泄露与网络污染安全事故。</p>
+                <p class="bp-desc">网络代理隧道建立失败时，直接切断连接，<strong>绝对不可擅自回退为本地直连</strong>，以免造成真实环境下的真实 IP 泄露与网络污染安全事故。</p>
             </div>
 
             <div class="bp-card">
                 <div class="bp-badge">准则 04</div>
-                <h4 class="bp-title">版本号规范与 minAppVersion</h4>
-                <p class="bp-desc">提交官方审核前，务必在 <code>manifest.json</code> 中严格遵循语义化版本号，并确保 <code>minAppVersion &gt;= 1.2.2</code>，确保运行在版本化权限组之上。</p>
+                <h4 class="bp-title">先 Update 再 Launch · 借用目标先 Stop 再 Return</h4>
+                <p class="bp-desc"><code>targets/launch</code> 严禁携带任何参数或环境覆盖字段（必须先 <code>targets/update</code> 保存，再以纯 <code>targetId</code> / <code>leaseId</code> 启动）。归还借用目标只恢复持久化配置而不强杀运行中进程，需要彻底清理运行态时请先 <code>stop</code> 再 <code>return</code>。</p>
             </div>
 
-            <div class="bp-card" style="grid-column: span 2;">
+            <div class="bp-card">
                 <div class="bp-badge">准则 05</div>
+                <h4 class="bp-title">版本号规范与 minAppVersion</h4>
+                <p class="bp-desc">提交官方审核前，务必在 <code>manifest.json</code> 中递增语义化版本号。基础 v1 权限组须确保 <code>--min-app-version &gt;= 1.2.2</code>；声明 <code>ghost.target.borrow.v1</code> 或 <code>ghost.secret_env.v1</code> 时必须指定 <strong><code>--min-app-version &gt;= 1.3.0</code></strong>。</p>
+            </div>
+
+            <div class="bp-card">
+                <div class="bp-badge">准则 06</div>
                 <h4 class="bp-title">官方审核渠道：统一前往官方开发者 QQ 群</h4>
                 <p class="bp-desc">官方插件审核不设立任何第三方代理渠道，请统一前往 <strong>Ghost Proxifier 官方开发者 QQ 群（群号：945138408）</strong> 提交工单和 <code>.gpkg</code> 审核材料。官方技术团队将在群内协助进行沙箱运行测试与证书代签。</p>
             </div>
@@ -4629,7 +5619,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
             if (hash) {
                 if (document.getElementById('sec-' + hash)) {
                     switchSection(hash, false);
-                } else if (hash === 'ghost-env-spec' || hash.startsWith('cat-') || hash.includes('/api/')) {
+                } else if (hash === 'ghost-env-spec' || hash.startsWith('cat-') || hash.startsWith('post--') || hash.startsWith('get--') || hash.startsWith('spec-') || hash.includes('/api/')) {
                     switchSection('api-docs', false);
                     setTimeout(() => {
                         const el = document.getElementById(hash);
@@ -4647,6 +5637,12 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
             const hash = window.location.hash.replace('#', '');
             if (hash && document.getElementById('sec-' + hash)) {
                 switchSection(hash, false);
+            } else if (hash && (hash === 'ghost-env-spec' || hash.startsWith('cat-') || hash.startsWith('post--') || hash.startsWith('get--') || hash.startsWith('spec-'))) {
+                switchSection('api-docs', false);
+                setTimeout(() => {
+                    const el = document.getElementById(hash);
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
             }
         });
     </script>
