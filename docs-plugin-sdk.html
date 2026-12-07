@@ -967,7 +967,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                     <tr>
                         <td><strong>Target 目标权限</strong></td>
                         <td>可直接控制、启停系统中任意 Target；宿主侧直接放行免弹窗</td>
-                        <td>仅管理自有 Target；可另申请 <code>ghost.target.borrow.v1</code> 以匿名 <code>leaseId</code> 临时借用宿主目标。插件启动与宿主侧入口启动均走同一套精确配置审批门禁；严禁开启开机自启 (<code>autoLaunch</code>)</td>
+                        <td>仅管理自有 Target；可另申请 <code>ghost.target.borrow.v1</code>（v1.3.0+）以匿名 <code>leaseId</code> 临时借用宿主目标。插件启动与宿主侧入口启动均走同一套精确配置审批门禁；严禁开启开机自启 (<code>autoLaunch</code>)</td>
                     </tr>
                     <tr>
                         <td><strong>Upstream 节点权限</strong></td>
@@ -1475,7 +1475,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </tr>
 
             <tr>
-                <td><code class="param-name">secretEnv</code></td>
+                <td><code class="param-name">secretEnv</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">array&lt;object&gt;</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td><code>[]</code></td>
@@ -1655,7 +1655,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <p class="api-desc">更新现有自有目标的 <code>name</code>、<code>proxyNodeId</code>、<code>dnsMode</code>、<code>args</code>、<code>env</code> 与 <code>secretEnv</code>（v1.3.0+）。<code>args</code>、<code>env</code> 与 <code>secretEnv</code> 在下次启动时生效；无法修改 <code>exePath</code>（更换执行文件需先 <code>remove</code> 再 <code>create</code>）。提交允许列表之外的字段（如 <code>exePath</code>/<code>path</code>/<code>owner</code>）返回 <code>update_field_denied</code>；禁止设置 <code>autoLaunch: true</code>（返回 <code>plugin_target_auto_launch_denied</code>）。</p>
             <div class="api-note-box">
                 <span class="note-icon">🔗</span>
-                <div class="note-text"><strong>借用目标模式（<code>leaseId</code>）</strong>：若需修改通过 <code>targets/borrow</code> 借用的宿主目标，请改传 <code>leaseId</code>（替代 <code>targetId</code>，需同时具备 <code>ghost.target.borrow.v1</code> 与 <code>ghost.target.v1</code>）。借用模式下仅允许提交 <code>proxyNodeId</code>、<code>dnsMode</code>、<code>args</code>、<code>env</code>、<code>routing</code> 及 <code>secretEnv</code> 六个可选字段，提交 <code>targetId</code>/<code>id</code>/<code>name</code>/<code>path</code>/<code>owner</code>/<code>autoLaunch</code> 等其他字段返回 <code>lease_field_denied</code>。</div>
+                <div class="note-text"><strong>借用目标模式（<code>leaseId</code> · v1.3.0+）</strong>：若需修改通过 <code>targets/borrow</code> 借用的宿主目标，请改传 <code>leaseId</code>（替代 <code>targetId</code>，需 Ghost Proxifier <strong>v1.3.0+</strong> 且同时具备 <code>ghost.target.borrow.v1</code> 与 <code>ghost.target.v1</code>）。借用模式下仅允许提交 <code>proxyNodeId</code>、<code>dnsMode</code>、<code>args</code>、<code>env</code>、<code>routing</code> 及 <code>secretEnv</code> 六个可选字段，提交 <code>targetId</code>/<code>id</code>/<code>name</code>/<code>path</code>/<code>owner</code>/<code>autoLaunch</code> 等其他字段返回 <code>lease_field_denied</code>。</div>
             </div>
             
 
@@ -1693,15 +1693,15 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="param-type">string (UUID)</span></td>
                 <td><span class="req-yes">二选一</span></td>
                 <td>-</td>
-                <td>自有目标 ID（也兼容 <code>id</code>）；操作借用目标时请改传 <code>leaseId</code>（不可混传）</td>
+                <td>自有目标 ID（也兼容 <code>id</code>）；操作借用目标时请改传 <code>leaseId</code>（v1.3.0+，不可混传）</td>
             </tr>
 
             <tr>
-                <td><code class="param-name">leaseId</code></td>
+                <td><code class="param-name">leaseId</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-yes">二选一</span></td>
                 <td>-</td>
-                <td>借用租约标识（需 <code>ghost.target.borrow.v1</code>）；使用该字段时仅允许改网络路由、<code>args</code>、<code>env</code>、<code>routing</code>、<code>secretEnv</code></td>
+                <td><strong>v1.3.0+（需同时具备 <code>ghost.target.borrow.v1</code> 与 <code>ghost.target.v1</code>）</strong>：借用租约标识；使用该字段时仅允许改网络路由、<code>args</code>、<code>env</code>、<code>routing</code>、<code>secretEnv</code></td>
             </tr>
             
             <tr>
@@ -1745,15 +1745,15 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </tr>
 
             <tr>
-                <td><code class="param-name">routing</code></td>
+                <td><code class="param-name">routing</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">object</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td>-</td>
-                <td><strong>仅借用目标（<code>leaseId</code>）模式可用</strong>：结构化分流对象 <code>{"processRules", "domainRules", "defaultAction"}</code>，写入对应 <code>GHOST_ROUTE_*</code> 键，空字符串表示清空该组名单</td>
+                <td><strong>v1.3.0+ · 仅借用目标（<code>leaseId</code>）模式可用</strong>：结构化分流对象 <code>{"processRules", "domainRules", "defaultAction"}</code>，写入对应 <code>GHOST_ROUTE_*</code> 键，空字符串表示清空该组名单</td>
             </tr>
 
             <tr>
-                <td><code class="param-name">secretEnv</code></td>
+                <td><code class="param-name">secretEnv</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">array&lt;object&gt;</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td>-</td>
@@ -1905,7 +1905,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             
         <div class="api-note-box">
             <span class="note-icon">⚠️</span>
-            <div class="note-text"><strong>严禁启动期覆盖参数 &amp; 30 秒审批超时</strong>：<br>1. <strong>禁止传额外字段</strong>：自有目标<strong>仅允许传 <code>targetId</code>（或 <code>id</code>）</strong>，传入 <code>args</code>/<code>env</code>/<code>proxyNodeId</code> 等任何字段一律返回 <code>launch_field_denied</code>；借用目标<strong>仅允许传 <code>leaseId</code></strong>，多余字段返回 <code>lease_field_denied</code>。请先调用 <code>targets/update</code> 保存配置再启动！<br>2. <strong>精确配置审批与 30s 超时</strong>：宿主会先展开冻结 <code>%VAR%</code> 目录模板，再向用户展示完整配置（含 <code>secretEnv</code> 绑定摘要与插件来源徽章）。用户等待上限为 <strong>30 秒</strong>，客户端 HTTP Timeout 必须设为 <strong>35~40 秒以上</strong>。</div>
+            <div class="note-text"><strong>严禁启动期覆盖参数 &amp; 30 秒审批超时</strong>：<br>1. <strong>禁止传额外字段</strong>：自有目标<strong>仅允许传 <code>targetId</code>（或 <code>id</code>）</strong>，传入 <code>args</code>/<code>env</code>/<code>proxyNodeId</code> 等任何字段一律返回 <code>launch_field_denied</code>；借用目标（v1.3.0+）<strong>仅允许传 <code>leaseId</code></strong>，多余字段返回 <code>lease_field_denied</code>。请先调用 <code>targets/update</code> 保存配置再启动！<br>2. <strong>精确配置审批与 30s 超时</strong>：宿主会先展开冻结 <code>%VAR%</code> 目录模板，再向用户展示完整配置（含 <code>secretEnv</code> 绑定摘要与插件来源徽章）。用户等待上限为 <strong>30 秒</strong>，客户端 HTTP Timeout 必须设为 <strong>35~40 秒以上</strong>。</div>
         </div>
         
 
@@ -1947,11 +1947,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </tr>
             
             <tr>
-                <td><code class="param-name">leaseId</code></td>
+                <td><code class="param-name">leaseId</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-yes">二选一</span></td>
                 <td>-</td>
-                <td>待启动的借用目标租约 ID（需同时具备 <code>ghost.target.borrow.v1</code> 与 <code>ghost.target.v1</code>）。严禁附带任何其他字段，否则返回 <code>lease_field_denied</code></td>
+                <td><strong>v1.3.0+（需同时具备 <code>ghost.target.borrow.v1</code> 与 <code>ghost.target.v1</code>）</strong>：待启动的借用目标租约 ID。严禁附带任何其他字段，否则返回 <code>lease_field_denied</code></td>
             </tr>
             </tbody>
             </table>
@@ -2141,11 +2141,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </tr>
 
             <tr>
-                <td><code class="param-name">leaseId</code></td>
+                <td><code class="param-name">leaseId</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-yes">二选一</span></td>
                 <td>-</td>
-                <td>需要停止的借用目标租约 ID（需 <code>ghost.target.borrow.v1</code>；仅可传 <code>leaseId</code>，多余字段返回 <code>lease_field_denied</code>）</td>
+                <td><strong>v1.3.0+（需同时具备 <code>ghost.target.borrow.v1</code> 与 <code>ghost.target.v1</code>）</strong>：需要停止的借用目标租约 ID（仅可传 <code>leaseId</code>，多余字段返回 <code>lease_field_denied</code>）</td>
             </tr>
             </tbody>
             </table>
@@ -2260,7 +2260,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
 
         <div class="api-card-body">
-            <p class="api-desc">停止该自有目标名下正在运行的进程实例，将其从监视配置列表中永久移除注销，并自动同步清理该目标在 Watchdog 安全服务中的 <code>secretEnv</code> 绑定。<strong>不支持 <code>leaseId</code></strong>（借用目标不可被插件删除，仅可调用 <code>targets/return</code> 归还）。</p>
+            <p class="api-desc">停止该自有目标名下正在运行的进程实例，将其从监视配置列表中永久移除注销，并自动同步清理该目标在 Watchdog 安全服务中的 <code>secretEnv</code> 绑定。<strong>不支持 <code>leaseId</code>（v1.3.0+）</strong>（借用目标不可被插件删除，仅可调用 <code>targets/return</code> 归还）。</p>
             
 
             <div class="api-meta-strip">
@@ -2455,7 +2455,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <tr>
                 <td><code class="param-name">targets</code></td>
                 <td><span class="param-type">array&lt;object&gt;</span></td>
-                <td>受管目标数组，每项包含 <code>targetId</code>、<code>name</code>、<code>status</code>、<code>pid</code>、<code>dnsMode</code>、<code>proxyNodeId</code>、<code>args</code>、<code>env</code>；若绑定了保险箱凭据，还包含已脱敏的 <code>secretEnv</code> 元数据数组（<code>key</code>、<code>allowedExe</code>、<code>secretId</code>，绝不返回明文或密文）</td>
+                <td>受管目标数组，每项包含 <code>targetId</code>、<code>name</code>、<code>status</code>、<code>pid</code>、<code>dnsMode</code>、<code>proxyNodeId</code>、<code>args</code>、<code>env</code>；若绑定了保险箱凭据（v1.3.0+），还包含已脱敏的 <code>secretEnv</code> 元数据数组（<code>key</code>、<code>allowedExe</code>、<code>secretId</code>，绝不返回明文或密文）</td>
             </tr>
             </tbody>
             </table>
@@ -2590,9 +2590,9 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td>成功返回 <code>"ok"</code></td>
             </tr>
             <tr>
-                <td><code class="param-name">leaseId</code></td>
+                <td><code class="param-name">leaseId</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">string</span></td>
-                <td>宿主签发的随机租约标识，可用于后续 <code>targets/update</code>、<code>targets/launch</code>、<code>targets/stop</code> 与 <code>targets/return</code>。插件可自行持久化保存，但该标识本身不具备独立鉴权能力</td>
+                <td><strong>v1.3.0+</strong>：宿主签发的随机租约标识，可用于后续 <code>targets/update</code>、<code>targets/launch</code>、<code>targets/stop</code> 与 <code>targets/return</code>。插件可自行持久化保存，但该标识本身不具备独立鉴权能力</td>
             </tr>
             </tbody>
             </table>
@@ -2745,11 +2745,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 </thead>
                 <tbody>
             <tr>
-                <td><code class="param-name">leaseId</code></td>
+                <td><code class="param-name">leaseId</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-yes">必填</span></td>
                 <td>-</td>
-                <td>待归还的租约标识（仅允许传 <code>leaseId</code>，携带多余字段返回 <code>lease_denied</code>）</td>
+                <td><strong>v1.3.0+</strong>：待归还的租约标识（仅允许传 <code>leaseId</code>，携带多余字段返回 <code>lease_denied</code>）</td>
             </tr>
             </tbody>
             </table>
@@ -2939,9 +2939,9 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td>写入成功返回 <code>"ok"</code></td>
             </tr>
             <tr>
-                <td><code class="param-name">secretId</code></td>
+                <td><code class="param-name">secretId</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">string</span></td>
-                <td>唯一且不可变的凭据引用 ID（格式 <code>sec_&lt;32位随机十六进制&gt;</code>），用于后续在 <code>secretEnv</code> 中绑定</td>
+                <td><strong>v1.3.0+</strong>：唯一且不可变的凭据引用 ID（格式 <code>sec_&lt;32位随机十六进制&gt;</code>），用于后续在 <code>secretEnv</code> 中绑定</td>
             </tr>
             <tr>
                 <td><code class="param-name">label</code></td>
@@ -3177,11 +3177,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 </thead>
                 <tbody>
             <tr>
-                <td><code class="param-name">secretId</code></td>
+                <td><code class="param-name">secretId</code><br><span class="doc-badge badge-cyan" style="margin-top: 4px;">v1.3.0+</span></td>
                 <td><span class="param-type">string</span></td>
                 <td><span class="req-yes">必填</span></td>
                 <td>-</td>
-                <td>待删除的凭据 ID（仅允许传 <code>secretId</code>，多余字段返回 <code>invalid_field</code>）</td>
+                <td><strong>v1.3.0+</strong>：待删除的凭据 ID（仅允许传 <code>secretId</code>，多余字段返回 <code>invalid_field</code>）</td>
             </tr>
             </tbody>
             </table>
