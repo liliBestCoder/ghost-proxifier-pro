@@ -68,45 +68,50 @@
 
 ## 插件机制
 
-[开发者指南](https://ghostproxifier.com/docs-plugin-sdk.html) · [插件 SDK](https://github.com/liliBestCoder/ghost-plugin-sdk) · [插件商店](https://store.ghostproxifier.com/v1/)
+[插件开发文档](https://ghostproxifier.com/docs-plugin-sdk.html) · [插件 SDK](https://github.com/liliBestCoder/ghost-plugin-sdk) · [在线插件商店](https://store.ghostproxifier.com/v1/)
 
-同样是进程级代理，开发者可能想看一次 API 调用经过了哪个出口，运维团队可能想把网络异常做成通知，AI Agent 则可能需要一份可查询的请求记录。这些需求各有自己的界面和工作流，也都可以用到 Ghost 已有的进程路由能力。
+在客户端左侧进入 **插件中心**，即可在 **插件商店** 一键安装官方与社区插件，或在 **设置 → 插件设置** 开启「插件开发者模式」后从本地导入 `.gpkg` 包。启用后的插件既可在插件中心管理，也可在应用管理页底部的 **可折叠插件抽屉** 中随时弹出使用。
 
-我们开放插件机制，是想让熟悉这些场景的开发者一起丰富 Ghost 的软件生态。你可以用宿主提供的目标进程管理、宿主目标临时借用、只写凭据保险箱（`secretEnv`）、上游节点、统计和事件 API，把一个自用脚本或团队工具做成插件。插件可以在本地迭代，审核上架后，其他用户可以在客户端内发现和安装它。
+#### 现有插件一览
 
-#### 看看已经有人做了什么
+<table>
+  <tbody><tr>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank"><img src="icons/plugins/chrome-launcher.png" width="44" height="44" alt="Chrome 多开" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank">Chrome 多开</a></b> &nbsp;<code>免费</code><br>
+      <sub>为每个实例绑定独立数据目录、Target 别名与上游节点，一键多开隔离出口 IP。</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-flow-stats" target="_blank"><img src="icons/plugins/flow-stats.png" width="44" height="44" alt="流量历史" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-flow-stats" target="_blank">流量历史</a></b> &nbsp;<code>免费</code><br>
+      <sub>后台持续采样写入本地 SQLite，提供趋势图、热力图、Top 排行与月度配额监控。</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/xieyos/ghost-plugin-port-forwarder" target="_blank"><img src="icons/plugins/port-forwarder.png" width="44" height="44" alt="端口转发" /></a><br>
+      <b><a href="https://github.com/xieyos/ghost-plugin-port-forwarder" target="_blank">端口转发</a></b> &nbsp;<code>免费</code><br>
+      <sub>将本机端口映射到远端地址，完整支持 TCP / UDP，可直连或经上游节点转发。</sub>
+    </td>
+  </tr></tbody>
+  <tbody><tr>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/snagbox" target="_blank"><img src="icons/plugins/snagbox.png" width="44" height="44" alt="茄盒 Snagbox" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/snagbox" target="_blank">茄盒 Snagbox</a></b> &nbsp;<code>付费</code><br>
+      <sub>面向 AI Agent 的流量采集与分析工具，落盘 SQLite 并通过 MCP 供 Agent 查询。</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank"><img src="icons/plugins/events-viewer.svg" width="44" height="44" alt="事件查看器" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank">事件查看器</a></b> &nbsp;<code>官方模板</code><br>
+      <sub>实时订阅控制面事件流并在嵌入页展示，适合快速上手的 Python 插件模板。</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank"><img src="icons/plugins/showcase.svg" width="44" height="44" alt="插件能力示例" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank">插件能力示例</a></b> &nbsp;<code>官方示例</code><br>
+      <sub>逐项演示 v1 插件全部能力与权限模型，是开发插件时的标准官方参考。</sub>
+    </td>
+  </tr></tbody>
+</table>
 
-- **端口转发** 把本机端口映射到远端服务，支持 TCP 和 UDP，可直连或经 Ghost 的上游节点。 [查看项目](https://github.com/xieyos/ghost-plugin-port-forwarder)
-- **茄盒（Snagbox）** 采集应用流量并保存结构化记录，再通过 MCP 交给 AI Agent 查询和分析。 [查看项目](https://github.com/liliBestCoder/snagbox)
-- **事件查看器** 订阅 Ghost 的控制事件，并在自己的页面里展示。它也是一个适合上手的 Python 示例。 [查看源码](https://github.com/liliBestCoder/ghost-plugin-events-viewer)
-
-你的第一个插件可以很小。例如，用一个面板展示某个开发项目的代理配置和进程状态，或者在目标进程启动后发送一条通知。
-
-#### 插件如何运行
-
-- **独立进程**。插件由 Ghost 的插件宿主管理，使用 `manifest.json` 声明入口、运行时和权限。可以从 Python 或 Node.js 起步，也可以提供 Windows 原生可执行文件。
-- **按权限调用宿主 API**。外部插件使用自己的临时凭据调用本地 API。目标进程和节点的管理按属主隔离，支持按租约临时借用宿主应用配置（`ghost.target.borrow.v1`，v1.3.0+）以及经由安全服务按可执行文件 SHA-256 隔离注入敏感环境变量（`ghost.secret_env.v1`，v1.3.0+）；启动受管进程等敏感操作需要用户确认。
-- **可选的嵌入界面**。插件可以提供本地 Web 页面，在插件中心以及应用管理底部的可折叠插件抽屉/悬浮窗中展示统计、日志或配置表单。
-
-#### 开始开发
-
-1. 从示例开始。想做事件订阅和界面，可以参考 [事件查看器](https://github.com/liliBestCoder/ghost-plugin-events-viewer)。想了解更多 API 调用，可以参考 [插件能力示例](https://github.com/liliBestCoder/ghost-plugin-showcase)。
-2. 在 `manifest.json` 里设置自己的插件 ID、入口和所需权限。把 SDK 克隆到插件项目旁边，在插件项目根目录运行下面的 PowerShell 命令，生成 `.gpkg`。
-
-   ```powershell
-   python ../ghost-plugin-sdk/tools/plugin/gpkg.py pack --src . --out ../dist --min-app-version 1.2.2
-   ```
-
-   使用 `ghost.target.v1` 等基础 v1 权限组时，客户端最低版本为 `1.2.2`；使用 Target 借用（`ghost.target.borrow.v1`）或只写凭据保险箱（`ghost.secret_env.v1`）时，客户端最低版本为 `1.3.0`（打包需指定 `--min-app-version 1.3.0`）。其他权限的最低版本要求可在开发者指南与 SDK 中查询。
-3. 在 Ghost 的**设置 → 插件设置**开启**插件开发者模式**，然后在**已安装插件**中选择**从本地安装**，导入生成的 `.gpkg`。启用后验证权限请求、界面和退出行为。
-
-打包工具、签名工具和协议规范都在 [Ghost Proxifier Plugin SDK](https://github.com/liliBestCoder/ghost-plugin-sdk)。
-
-#### 发布到插件商店
-
-本地调试完成后，准备好 `.gpkg`、源码仓库和对应的提交 SHA，以及插件介绍、图标和权限说明。通过官方开发者群联系维护者申请审核。审核和签名完成后，插件可在客户端的插件商店上架。
-
-如果你还在构思，欢迎先带着使用场景来聊。你可以告诉我们想做什么、希望调用哪些能力，或者在接入时卡在了哪一步。 [加入官方开发者 QQ 群 945138408](https://qun.qq.com/universal-share/share?ac=1&authKey=jLD98s%2BuMM87y8zEcP6tBhrYEyCh2H9gnwigYoYoNLIjY4XqRWTFT0cmx0QDF4hT&busi_data=eyJncm91cENvZGUiOiI5NDUxMzg0MDgiLCJ0b2tlbiI6Imh0cHlaWUViTURaNXoyNklyMGI1akVIcFI5Q3ZIVEFzYktZTEQyRkUwallRck1tQ0d4SFN1d3haNmVMR0lzL3kiLCJ1aW4iOiIxODcxODE0NzQ5In0%3D&data=iw28-MBoXAQ6Pc8ThvaD6YOIC2xcOqodEkkc4rW6JgVNZWNxS5Ka8rqbOiJFZov5cN1L6atFKQwdpoHkdb34fw&svctype=4&tempid=h5_group_info)
+> 想把自用脚本或团队工具做成插件？请查阅 [插件开发文档](https://ghostproxifier.com/docs-plugin-sdk.html) 与 [Ghost Plugin SDK](https://github.com/liliBestCoder/ghost-plugin-sdk)，本地调试完成后可前往 [官方开发者 QQ 群 945138408](https://qun.qq.com/universal-share/share?ac=1&authKey=jLD98s%2BuMM87y8zEcP6tBhrYEyCh2H9gnwigYoYoNLIjY4XqRWTFT0cmx0QDF4hT&busi_data=eyJncm91cENvZGUiOiI5NDUxMzg0MDgiLCJ0b2tlbiI6Imh0cHlaWUViTURaNXoyNklyMGI1akVIcFI5Q3ZIVEFzYktZTEQyRkUwallRck1tQ0d4SFN1d3haNmVMR0lzL3kiLCJ1aW4iOiIxODcxODE0NzQ5In0%3D&data=iw28-MBoXAQ6Pc8ThvaD6YOIC2xcOqodEkkc4rW6JgVNZWNxS5Ka8rqbOiJFZov5cN1L6atFKQwdpoHkdb34fw&svctype=4&tempid=h5_group_info) 提交审核上架。
 
 ## 适用场景
 
@@ -117,6 +122,7 @@
 
 ## 核心特性
 
+- **系统级安全服务与零明文凭据保护（v1.3.0+）**：独立 Windows 安全服务（Watchdog）统一加密存盘上游凭据并代发 `CONNECT` 握手，其他进程无法解密；目标密钥不落盘、不经环境变量，由注入器直注指定进程内存，全程零明文泄露。
 - **TCP & UDP 双协议完整支持**：全量接管目标进程网络流量。无论是 HTTP/HTTPS 等 TCP 连接，还是游戏、语音、DNS 等 UDP 数据包，均可通过 SOCKS5 / HTTP 代理透明转发。
 - **免装虚拟网卡，零内核驱动**：无需安装 TUN/TAP 虚拟网卡，不走 WFP 内核驱动，不修改系统全局路由表。极度轻量，单进程精准接管，不污染其他网络，杜绝系统蓝屏或断网风险。
 - **拖拽即用，子进程自动追踪**：将快捷方式或 `.exe` 文件拖入窗口秒级生效。全自动递归接管目标程序创建的所有子进程（如浏览器多进程架构），无需手动获取或配置 PID。
@@ -166,39 +172,11 @@
 
 ## 架构概览
 
-```text
-                           Ghost Proxifier Pro 架构
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         目标进程 (e.g. Chrome / ChatGPT)                    │
-│                                                                             │
-│  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌─────────────────────────┐  │
-│  │ DNS 查询  │   │ TCP 连接  │   │ UDP 发送  │   │ 8.8.8.8:53              │  │
-│  │          │   │          │   │          │   │                         │  │
-│  │ getaddrinfo│   │ connect()│   │ sendto() │   │ sendto(53)              │  │
-│  │GetAddrInfoW│   │ConnectEx()│  │WSASendTo()│  │WSASendTo()              │  │
-│  └────┬─────┘   └────┬─────┘   └────┬─────┘   └────┬────────────────────┘  │
-│       │              │              │              │                       │
-│       └──────┬───────┘              │              │                       │
-│              │                      │              │                       │
-│         ┌────┴─────────────┐   ┌────┴─────────────┐ ┌────┴─────────────┐   │
-│         │ 共享内存 DNS 缓存│   │ 重定向到代理通道 │ │ UDP ASSOCIATE   │   │
-│         │ IOCP 线程池      │   │ HTTP / SOCKS5    │ │ STUN 连通性探针 │   │
-│         │ Strict 模式防泄露│   │ 用户名密码认证   │ │ QUIC 降级阻断   │   │
-│         └──────────────────┘   └──────────────────┘ └─────────────────┘   │
-│                                                                             │
-│                    ghost_core.dll (注入到目标进程)                            │
-└─────────────────────────────────────────────────────────────────────────────┘
-                   │                       │
-                   │   127.0.0.1:2080      │
-                   │                       │
-            ┌──────┴───────┐      ┌────────┴────────┐
-            │ 上游 HTTP /  │      │ Watchdog 守护   │
-            │ SOCKS5 代理  │      │ 崩溃Dump/权限回收│
-            │ (Clash/v2ray)│      │ 事件日志镜像    │
-            └──────────────┘      └─────────────────┘
-```
+<p align="center">
+  <img src="architecture.png" width="880" alt="Ghost Proxifier Pro 1.3 系统架构图" />
+</p>
 
-不装 TUN/TAP 虚拟网卡，不走 WFP 内核驱动。Ghost Proxifier 使用基于 MinHook 的用户态 API Hook，拦截 Winsock 函数，只接管用户选中的进程及其子进程。
+不装 TUN/TAP 虚拟网卡，不走 WFP 内核驱动。系统清晰划分为五大隔离模块：**注入引擎**（Win32 / Packaged Win32 / WoW64 / Cygwin / UWP 兼容层、WinStore / Squirrel 路径自动追踪、进程树追踪、路由名单与共享环境变量/参数传递）、**插件宿主 Host**（插件生命周期管理、Low-IL 权限隔离与 API 中转监控）、**插件应用**（沙箱内独立运行的官方与社区插件进程）、**Watchdog 安全服务**（安全保险箱、上游节点代握手、安全环境变量注射器与日志排障体系）以及**目标应用**（`ghost_core.dll` MinHook 用户态透明接管）。
 
 ## 与同类工具对比
 
@@ -211,6 +189,8 @@
 | 是否需要虚拟网卡/驱动 | ❌ | ⚠️ WFP 驱动 | ⚠️ WinDivert 驱动 | ❌ |
 | 适用范围 | ✅ 通用多应用 | ✅ 通用多应用 | ✅ 通用多应用 | ⚠️ 主要面向单一应用 |
 | DNS / DoH / QUIC 处理 | ✅ 内置处理 | ⚠️ 需额外配置 | ⚠️ 需额外配置 | ❌ |
+| 凭据加密与进程零明文（KeyVault / Broker） | ✅ 系统安全服务 + 代签握手 | ❌ | ❌ | ❌ |
+| 插件生态与工作台扩展 | ✅ 沙箱插件 + 商店 | ❌ | ❌ | ❌ |
 
 ## 运行截图
 
@@ -287,13 +267,24 @@ Ghost Proxifier Pro 现已**完全免费开放（FREE & UNLOCKED）**。¥0.00 �
 
 **Pro 版和开源版有什么区别？**
 
-Pro 版提供图形界面、进程规则管理、流量监控、子进程自动追踪、SOCKS5 认证支持、Watchdog 自动重连和 MSI 安装包。开源版是纯命令行工具。
+Pro 版提供图形界面、进程规则管理、流量监控、子进程自动追踪、SOCKS5/HTTP 认证支持、Watchdog 系统级安全服务（凭据加密与代签握手）、插件生态以及 MSI / 便携版分发。开源版是纯命令行工具。
+
+**什么是 GhostProxifier 安全服务（Watchdog）？它如何保护凭据？**
+
+GhostProxifier 安全服务（`NT SERVICE\GhostProxifier`）是 1.3.0 引入的本地 Windows 系统服务，仅在本机回环与受控管道上提供安全隔离能力，不上传任何用户数据，核心完成两件事：
+
+1. **目标密钥凭据零泄露直注**：不明文存储密钥凭据，也不通过环境变量传递凭据，而是经由注入器直接把凭据安全注入到指定目标进程内——其他程序**从硬盘上读不到、从环境变量中读不到、从命令行标准输出里读不到、也从 `cmdline` 参数里读不到**（并在派生子进程时自动剥离）。
+2. **上游节点凭据统一收口与代签握手**：所有上游代理节点的认证凭据统一收口到 Watchdog 加密存盘（Service-SID 权限锁定 KeyVault），本机其他进程均无权访问密钥、无法解密；目标进程本身无需拿到任何代理凭据，发起连接时由 Watchdog 解密并**代目标程序向上游发送 `CONNECT` / 认证握手**，再将已建立的连接安全移交给目标进程。
 
 **下载或运行提示“不支持 Win11/Win10”或安装包打不开？**
 
 这通常**不是系统不兼容**，而是由于浏览器或安全软件拦截了未签名 `.msi` 下载，导致本地仅生成了未完成的临时占位文件（因此双击无响应或提示损坏）。
 
 请直接参考顶部的 **【⚠️ 使用注意】** 章节操作：按说明解除浏览器拦截防护后重新下载，并在 SmartScreen 提示中点击 **“更多信息 → 仍要运行”** 即可。确认下载后的安装包大小在 **3 MB ~ 5 MB** 左右即可正常安装，软件原生完美支持 **Windows 10 / Windows 11 (64位)** 系统。
+
+**安装完成后启动程序提示找不到 `ghost_launcher_x86.exe` / `ghost_launcher_x64.exe` / `ghost_launcher_uwp.exe`，或报错 `CreateProcessW` / `createprocess error 2`？**
+
+这多半是因为 Ghost Proxifier 的部分组件文件被安全软件或 Windows Defender 误报并隔离了。解决方法非常简单：先在安全软件中将 **Ghost Proxifier 的安装目录** 添加到白名单（排除项），然后重新双击运行下载好的 `.msi` 安装包并选择 **Repair（修复）**，把被隔离缺失的文件自动恢复回来后即可正常使用。
 
 **如果上游节点页面不能新增节点或编辑节点怎么办？**
 

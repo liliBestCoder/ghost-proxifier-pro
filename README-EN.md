@@ -20,6 +20,8 @@
 </p>
 
 <p align="center">
+  <a href="#plugin-ecosystem"><b>Plugins</b></a>
+  &nbsp;·&nbsp;
   <a href="#core-features">Core Features</a>
   &nbsp;·&nbsp;
   <a href="#supported-apps">Supported Apps</a>
@@ -64,6 +66,53 @@
 <p><font color="#d93025"><b>Make sure the target application and its child processes are fully closed before injection.</b></font><br>Injection may fail if an existing instance is already running in the background. Fully exit the application before dropping its shortcut or <code>.exe</code> file into the window.</p>
 </blockquote>
 
+## Plugin Ecosystem
+
+[Plugin Developer Docs](https://ghostproxifier.com/docs-plugin-sdk.html) · [Plugin SDK](https://github.com/liliBestCoder/ghost-plugin-sdk) · [Online Plugin Store](https://store.ghostproxifier.com/v1/)
+
+Open **Plugins** in the client sidebar to browse and one-click install official or community plugins from the **Plugin Store**, or enable **Plugin Developer Mode** under **Settings → Plugins** to import a local `.gpkg` package. Enabled plugins can be managed from the Plugins page or popped open anytime from the **collapsible bottom plugin drawer** on the main App Management workbench.
+
+#### Featured Plugins
+
+<table>
+  <tbody><tr>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank"><img src="icons/plugins/chrome-launcher.png" width="44" height="44" alt="Chrome Launcher" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank">Chrome Launcher</a></b> &nbsp;<code>Free</code><br>
+      <sub>Isolated user-data dirs, Target aliases &amp; upstream nodes with one-click IP isolation.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-flow-stats" target="_blank"><img src="icons/plugins/flow-stats.png" width="44" height="44" alt="Flow Stats" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-flow-stats" target="_blank">Flow Stats</a></b> &nbsp;<code>Free</code><br>
+      <sub>SQLite traffic history with trends, hourly heatmaps, Top-10 rankings &amp; monthly quotas.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/xieyos/ghost-plugin-port-forwarder" target="_blank"><img src="icons/plugins/port-forwarder.png" width="44" height="44" alt="Port Forwarder" /></a><br>
+      <b><a href="https://github.com/xieyos/ghost-plugin-port-forwarder" target="_blank">Port Forwarder</a></b> &nbsp;<code>Free</code><br>
+      <sub>Maps local ports to remote hosts with full TCP/UDP support, direct or via proxy nodes.</sub>
+    </td>
+  </tr></tbody>
+  <tbody><tr>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/snagbox" target="_blank"><img src="icons/plugins/snagbox.png" width="44" height="44" alt="Snagbox" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/snagbox" target="_blank">Snagbox</a></b> &nbsp;<code>Paid</code><br>
+      <sub>Traffic capture &amp; structured SQLite analysis for AI Agents exposed via standard MCP.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank"><img src="icons/plugins/events-viewer.svg" width="44" height="44" alt="Events Viewer" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank">Events Viewer</a></b> &nbsp;<code>Template</code><br>
+      <sub>Streams live control-plane SSE events in an embedded panel; starter Python template.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank"><img src="icons/plugins/showcase.svg" width="44" height="44" alt="Plugin Showcase" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank">Plugin Showcase</a></b> &nbsp;<code>Reference</code><br>
+      <sub>Official reference plugin exercising every v1 capability and permission boundary.</sub>
+    </td>
+  </tr></tbody>
+</table>
+
+> Want to build your own plugin? Check the [Plugin Developer Docs](https://ghostproxifier.com/docs-plugin-sdk.html) and [Ghost Plugin SDK](https://github.com/liliBestCoder/ghost-plugin-sdk), then reach out in the [Official Developer QQ Group 945138408](https://qun.qq.com/universal-share/share?ac=1&authKey=jLD98s%2BuMM87y8zEcP6tBhrYEyCh2H9gnwigYoYoNLIjY4XqRWTFT0cmx0QDF4hT&busi_data=eyJncm91cENvZGUiOiI5NDUxMzg0MDgiLCJ0b2tlbiI6Ilc3Zm41TUQ1RkU1alFNOUVxMW5hckVNZmpqSFN6V25JcUtyK3duaFZWYisyblVsSEdFNzZ3RUQrTmt3enVIajgiLCJ1aW4iOiIxODcxODE0NzQ5In0%3D&data=u7S-lMspdK2PJy1DWRR7cda6y4mYYoKKmA_GaiXg1g_ArnccknlAlDz-zbdWg2H5s7nt_PrY47zqHFCZI8Ffaw&svctype=4&tempid=h5_group_info) to submit for review and store listing.
+
 ## Use Cases
 
 - AI coding tools, such as Codex, Claude Desktop, Claude Code, Antigravity, Cursor, etc.
@@ -73,6 +122,7 @@
 
 ## Core Features
 
+- **System-Level Security Service & Zero-Plaintext Credentials (v1.3.0+)**: Watchdog runs as a Windows service that seals upstream proxy credentials at rest and sends `CONNECT` handshakes on apps' behalf; target secrets never touch disk or env vars and are injected directly into target memory.
 - **Full TCP & UDP Protocol Support**: Completely captures network traffic for target processes. Transparently routes both TCP connections (HTTP, HTTPS, WebSocket, etc.) and UDP datagrams (games, voice, DNS, etc.) through HTTP / SOCKS5 proxies.
 - **No Virtual Adapters, Zero Kernel Drivers**: Requires no TUN/TAP adapters, no WFP kernel drivers, and no routing table modifications. Extremely lightweight, strictly isolated to chosen processes, and completely eliminates bluescreens or global network disruptions.
 - **Drag & Drop with Auto Child-Process Tracking**: Drop any shortcut or `.exe` into the window to enable proxying instantly. Automatically tracks and captures all child processes (such as multi-process browser architectures) without manual PID configuration.
@@ -122,39 +172,11 @@
 
 ## Architecture Overview
 
-```text
-                        Ghost Proxifier Pro Architecture
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        Target Process (e.g. Chrome / ChatGPT)               │
-│                                                                             │
-│  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌─────────────────────────┐  │
-│  │ DNS Query │   │ TCP Connect│  │ UDP Send  │   │ 8.8.8.8:53              │  │
-│  │          │   │          │   │          │   │                         │  │
-│  │ getaddrinfo│   │ connect()│   │ sendto() │   │ sendto(53)              │  │
-│  │GetAddrInfoW│   │ConnectEx()│  │WSASendTo()│  │WSASendTo()              │  │
-│  └────┬─────┘   └────┬─────┘   └────┬─────┘   └────┬────────────────────┘  │
-│       │              │              │              │                       │
-│       └──────┬───────┘              │              │                       │
-│              │                      │              │                       │
-│         ┌────┴─────────────┐   ┌────┴─────────────┐ ┌────┴─────────────┐   │
-│         │ Shared Mem Cache │   │ Redirect to Proxy│ │ UDP ASSOCIATE    │   │
-│         │ IOCP Worker Pool │   │ HTTP / SOCKS5    │ │ STUN Probe       │   │
-│         │ Strict Mode      │   │ Auth Support     │ │ QUIC Fallback    │   │
-│         └──────────────────┘   └──────────────────┘ └──────────────────┘   │
-│                                                                             │
-│                   ghost_core.dll (injected into target process)              │
-└─────────────────────────────────────────────────────────────────────────────┘
-                   │                       │
-                   │   127.0.0.1:2080      │
-                   │                       │
-            ┌──────┴───────┐      ┌────────┴────────┐
-            │ Upstream     │      │ Watchdog Host   │
-            │ HTTP / SOCKS5│      │ Crash Dump/ACL  │
-            │ Proxy        │      │ Event Log Mirror│
-            └──────────────┘      └─────────────────┘
-```
+<p align="center">
+  <img src="architecture-en.png" width="880" alt="Ghost Proxifier Pro 1.3 System Architecture" />
+</p>
 
-No TUN/TAP virtual adapter or WFP kernel driver is required. Ghost Proxifier uses user-mode API Hooking based on MinHook to intercept Winsock functions and take over only selected processes and their child processes.
+No TUN/TAP virtual adapter or WFP kernel driver is required. The system is organized into five isolated modules: the **Injection Engine** (Win32 / Packaged Win32 / WoW64 / Cygwin / UWP compatibility, WinStore &amp; Squirrel auto-update path tracking, process tree tracking, routing lists, and shared env/argument passing), the **Plugin Host** (lifecycle management, Low-IL permission isolation, and gated API relay/monitoring), **Plugin Apps** (sandboxed official &amp; community plugin processes), the **Watchdog Security Service** (encrypted KeyVault, delegated upstream proxy handshakes, secure secret-env injector, and logging/diagnostics), and **Target Applications** (`ghost_core.dll` user-mode MinHook transparent interception).
 
 ## Comparison
 
@@ -167,16 +189,75 @@ No TUN/TAP virtual adapter or WFP kernel driver is required. Ghost Proxifier use
 | Virtual adapter/driver required | ❌ | ⚠️ WFP driver | ⚠️ WinDivert driver | ❌ |
 | Application scope | ✅ General multi-app | ✅ General multi-app | ✅ General multi-app | ⚠️ Mainly single-app |
 | DNS / DoH / QUIC handling | ✅ Built in | ⚠️ Extra configuration | ⚠️ Extra configuration | ❌ |
+| Encrypted credentials & zero-plaintext processes (KeyVault / Broker) | ✅ Security service + delegated auth | ❌ | ❌ | ❌ |
+| Plugin ecosystem & workbench extensions | ✅ Sandboxed plugins + store | ❌ | ❌ | ❌ |
 
 ## Screenshots
 
-<img src="process.png" width="880" alt="Process Management" />
+### Process Management
+<p align="center">
+  <img src="process.png" width="880" alt="Process Management Workbench" /><br>
+  <sub>Process Management Workbench (Asset card grid &amp; live status indicators)</sub>
+</p>
 
-<img src="flow.png" width="880" alt="Traffic Monitoring" />
+<p align="center">
+  <img src="process_menu.png" width="880" alt="Per-App Context Menu" /><br>
+  <sub>Per-App Context Menu (Dedicated upstream / DNS / routing list / force stop)</sub>
+</p>
 
-<img src="safe_dns.png" width="880" alt="Safe DNS" />
+<p align="center">
+  <img src="card_group.png" width="880" alt="Card Group Controls" /><br>
+  <sub>Card Group Batch Controls (Batch launch / stop / ungroup)</sub>
+</p>
 
-<img src="upstream.png" width="880" alt="Upstream Proxy Settings" />
+### App Configuration &amp; Routing Lists
+<p align="center">
+  <img src="target_config.png" width="880" alt="Configure Target App" /><br>
+  <sub>Configure Target Application (Executable path &amp; launch arguments)</sub>
+</p>
+
+<p align="center">
+  <img src="routing_rules.png" width="880" alt="Per-App Routing Rules" /><br>
+  <sub>Per-App Routing Rules &amp; AI Agent Rule Presets</sub>
+</p>
+
+<p align="center">
+  <img src="direct_routing_tester.png" width="880" alt="Routing Rule Simulator" /><br>
+  <sub>Standalone Routing List Editor &amp; Live Rule Match Tester</sub>
+</p>
+
+### DNS &amp; Network Core
+<p align="center">
+  <img src="safe_dns.png" width="880" alt="Safe DNS" /><br>
+  <sub>Leak-Proof DNS Tunnel Protection (Strict mode &amp; anti-leak policies)</sub>
+</p>
+
+<p align="center">
+  <img src="upstream.png" width="880" alt="Upstream Proxy Settings" /><br>
+  <sub>Upstream Node Management &amp; Automatic Health Probes</sub>
+</p>
+
+<p align="center">
+  <img src="flow.png" width="880" alt="Traffic Monitoring" /><br>
+  <sub>Real-Time Traffic Overview, Throughput Trends &amp; Active Connections</sub>
+</p>
+
+### Plugin Center
+<p align="center">
+  <img src="plugins.png" width="880" alt="Installed Plugins" /><br>
+  <sub>Plugin Center (Local installed plugin management &amp; runtime status)</sub>
+</p>
+
+<p align="center">
+  <img src="plugin_store.png" width="880" alt="Plugin Store" /><br>
+  <sub>Official Plugin Store (Ecosystem extensions &amp; one-click install)</sub>
+</p>
+
+### Global Settings
+<p align="center">
+  <img src="settings.png" width="880" alt="Global Settings" /><br>
+  <sub>Global Settings (Leak protection, health probes &amp; engine preferences)</sub>
+</p>
 
 ## FAQ
 
@@ -186,13 +267,24 @@ Ghost Proxifier Pro is now **completely free with all Pro features unlocked (FRE
 
 **What is the difference between Pro and the open-source version?**
 
-The Pro version provides a GUI, process rules, traffic monitoring, automatic child-process tracking, SOCKS5 authentication, Watchdog reconnection, and an MSI installer. The open-source version is CLI-only.
+The Pro version provides a GUI, process rules, traffic monitoring, automatic child-process tracking, HTTP/SOCKS5 authentication, the Watchdog Windows security service (encrypted KeyVault & delegated proxy handshakes), a sandboxed plugin ecosystem, and MSI / signed portable builds. The open-source version is CLI-only.
+
+**What is the GhostProxifier Security Service (Watchdog) and how does it protect my credentials?**
+
+Introduced in v1.3.0, the GhostProxifier Security Service (`NT SERVICE\GhostProxifier`) runs strictly locally over authenticated Named Pipes and loopback sockets — never uploading any data — and enforces two security guarantees:
+
+1. **Zero-Leak Target Secret Injection**: Target secrets are never stored in plaintext or passed through OS environment variables. Instead, the injector delivers them directly into the designated target process memory — other programs **cannot read them from disk, cannot read them from environment variables, cannot capture them from stdout, and cannot inspect them in `cmdline` arguments** (and they are automatically stripped from spawned child processes).
+2. **Centralized Upstream Credentials & Delegated Handshakes**: All upstream proxy passwords are sealed inside Watchdog's Service-SID-locked KeyVault at rest, so no other process on the machine can access the master key or decrypt them. Target processes never receive proxy credentials — Watchdog decrypts them internally, sends the `CONNECT` / proxy authentication handshake on the app's behalf, and hands off the established socket.
 
 **Getting "Unsupported Win11/Win10" or unable to open/run the installer?**
 
 This is **not an OS compatibility issue**, but occurs when browser or security tools block the unsigned `.msi` download, leaving an incomplete placeholder file on your disk (causing launch failures or corruption errors).
 
 Please directly follow the steps in the **【⚠️ Usage Notes】** section above: unblock the download per the instructions, and click **"More info → Run anyway"** on the SmartScreen dialog. Ensure the downloaded `.msi` file size is around **3 MB – 5 MB**. Ghost Proxifier Pro natively supports **Windows 10 / Windows 11 (64-bit)** systems.
+
+**After installation, launching an app reports `ghost_launcher_x86.exe` / `ghost_launcher_x64.exe` / `ghost_launcher_uwp.exe` not found, or `CreateProcessW` / `createprocess error 2`?**
+
+This usually means your antivirus software or Windows Defender falsely quarantined part of Ghost Proxifier's files. To fix it, add **Ghost Proxifier's installation directory** to your antivirus whitelist/exclusions, then run the `.msi` installer again and click **Repair** to restore the missing files. Once repaired, the app will work normally.
 
 **What if I cannot add or edit nodes on the Upstream Nodes page?**
 
