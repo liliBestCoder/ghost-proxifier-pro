@@ -1577,7 +1577,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         
             <div class="api-examples-grid">
             <div class="api-example-col">
-                <div class="example-label">Request Body 示例</div>
+                <div class="example-label">Request Body 示例（含 v1.3.0+ <code>secretEnv</code>）</div>
                 
     <div class="code-block-container" id="code_1_wrap">
         <div class="code-header">
@@ -1603,7 +1603,18 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
     <span class="tok-key">&quot;APP_CACHE_DIR&quot;</span>: <span class="tok-str">&quot;%LOCALAPPDATA%\\MyTool\\cache&quot;</span>,
     <span class="tok-key">&quot;GHOST_ROUTE_DOMAIN&quot;</span>: <span class="tok-str">&quot;*.example.com=upstream;*.internal=direct&quot;</span>,
     <span class="tok-key">&quot;GHOST_ROUTE_DEFAULT&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>
-  }
+  },
+  <span class="tok-key">&quot;secretEnv&quot;</span>: [
+    {
+      <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;API_KEY&quot;</span>,
+      <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a82c1d4b70e5a21f849c36e0b712a&quot;</span>
+    },
+    {
+      <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;GH_TOKEN&quot;</span>,
+      <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_7c1d4e02a8f930b516e2c4a98f01d3b6&quot;</span>,
+      <span class="tok-key">&quot;exePath&quot;</span>: <span class="tok-str">&quot;C:\\Program Files\\Git\\cmd\\git.exe&quot;</span>
+    }
+  ]
 }</code></pre>
     </div>
     
@@ -1831,7 +1842,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         
             <div class="api-examples-grid">
             <div class="api-example-col">
-                <div class="example-label">Request Body 示例</div>
+                <div class="example-label">Request Body 示例（自有目标 · 含 v1.3.0+ <code>secretEnv</code>）</div>
                 
     <div class="code-block-container" id="code_3_wrap">
         <div class="code-header">
@@ -1856,14 +1867,55 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
     <span class="tok-key">&quot;APP_ENV&quot;</span>: <span class="tok-str">&quot;staging&quot;</span>,
     <span class="tok-key">&quot;OLD_TEMP_KEY&quot;</span>: <span class="tok-str">&quot;&quot;</span>,
     <span class="tok-key">&quot;GHOST_ROUTE_PROCESS&quot;</span>: <span class="tok-str">&quot;git.exe=upstream;*=direct&quot;</span>
-  }
+  },
+  <span class="tok-key">&quot;secretEnv&quot;</span>: [
+    { <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;API_KEY&quot;</span>, <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a82c1d4b70e5a21f849c36e0b712a&quot;</span> },
+    { <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;LEGACY_TOKEN&quot;</span>, <span class="tok-key">&quot;remove&quot;</span>: <span class="tok-val">true</span> }
+  ]
 }</code></pre>
     </div>
     
             </div>
             
             <div class="api-example-col">
-                <div class="example-label">Response Body 示例</div>
+                <div class="example-label">Request Body 示例（借用目标 · v1.3.0+ <code>leaseId</code>）</div>
+                
+    <div class="code-block-container" id="code_44_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_44')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_44" class="language-json">{
+  <span class="tok-key">&quot;leaseId&quot;</span>: <span class="tok-str">&quot;lease_4f9b2c8e1a7d...&quot;</span>,
+  <span class="tok-key">&quot;proxyNodeId&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>,
+  <span class="tok-key">&quot;dnsMode&quot;</span>: <span class="tok-str">&quot;dot&quot;</span>,
+  <span class="tok-key">&quot;args&quot;</span>: <span class="tok-str">&quot;--profile=work&quot;</span>,
+  <span class="tok-key">&quot;env&quot;</span>: { <span class="tok-key">&quot;APP_MODE&quot;</span>: <span class="tok-str">&quot;sandbox&quot;</span> },
+  <span class="tok-key">&quot;routing&quot;</span>: {
+    <span class="tok-key">&quot;processRules&quot;</span>: <span class="tok-str">&quot;git.exe=upstream;*=direct&quot;</span>,
+    <span class="tok-key">&quot;domainRules&quot;</span>: <span class="tok-str">&quot;*.example.com=upstream&quot;</span>,
+    <span class="tok-key">&quot;defaultAction&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>
+  },
+  <span class="tok-key">&quot;secretEnv&quot;</span>: [
+    { <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;GH_TOKEN&quot;</span>, <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_7c1d4e02a8f930b516e2c4a98f01d3b6&quot;</span> }
+  ]
+}</code></pre>
+    </div>
+    
+            </div>
+            </div>
+
+            <div class="api-examples-grid">
+            <div class="api-example-col">
+                <div class="example-label">Response Body 示例（成功）</div>
                 
     <div class="code-block-container" id="code_4_wrap">
         <div class="code-header">
@@ -1879,6 +1931,27 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </button>
         </div>
         <pre><code id="code_4" class="language-json">{ <span class="tok-key">&quot;status&quot;</span>: <span class="tok-str">&quot;ok&quot;</span> }</code></pre>
+    </div>
+    
+            </div>
+
+            <div class="api-example-col">
+                <div class="example-label">Response Body 示例（错误响应格式）</div>
+                
+    <div class="code-block-container" id="code_48_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_48')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_48" class="language-json">{ <span class="tok-key">&quot;status&quot;</span>: <span class="tok-str">&quot;error&quot;</span>, <span class="tok-key">&quot;error&quot;</span>: <span class="tok-str">&quot;lease_field_denied&quot;</span> }</code></pre>
     </div>
     
             </div>
@@ -2037,7 +2110,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         
             <div class="api-examples-grid">
             <div class="api-example-col">
-                <div class="example-label">Request Body 示例</div>
+                <div class="example-label">Request Body 示例（自有目标）</div>
                 
     <div class="code-block-container" id="code_5_wrap">
         <div class="code-header">
@@ -2054,6 +2127,29 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </div>
         <pre><code id="code_5" class="language-json">{
   <span class="tok-key">&quot;targetId&quot;</span>: <span class="tok-str">&quot;7c9e6679-<span class="tok-val">7425</span>-40de-944b-e07fc1f90ae7&quot;</span>
+}</code></pre>
+    </div>
+    
+            </div>
+
+            <div class="api-example-col">
+                <div class="example-label">Request Body 示例（借用目标 · v1.3.0+）</div>
+                
+    <div class="code-block-container" id="code_45_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_45')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_45" class="language-json">{
+  <span class="tok-key">&quot;leaseId&quot;</span>: <span class="tok-str">&quot;lease_4f9b2c8e1a7d...&quot;</span>
 }</code></pre>
     </div>
     
@@ -2195,13 +2291,19 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <td><span class="err-status">403</span></td>
                 <td>无权停止其他插件创建的目标</td>
             </tr>
+
+            <tr>
+                <td><code class="err-code">lease_denied / lease_field_denied</code></td>
+                <td><span class="err-status">JSON error</span></td>
+                <td><strong>v1.3.0+</strong>：<code>leaseId</code> 无效/已归还/非本插件持有，或携带了除 <code>leaseId</code> 外的多余字段</td>
+            </tr>
             </tbody>
             </table>
         </div>
         
             <div class="api-examples-grid">
             <div class="api-example-col">
-                <div class="example-label">Request Body 示例</div>
+                <div class="example-label">Request Body 示例（自有目标）</div>
                 
     <div class="code-block-container" id="code_7_wrap">
         <div class="code-header">
@@ -2217,6 +2319,27 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </button>
         </div>
         <pre><code id="code_7" class="language-json">{ <span class="tok-key">&quot;targetId&quot;</span>: <span class="tok-str">&quot;7c9e6679-<span class="tok-val">7425</span>-40de-944b-e07fc1f90ae7&quot;</span> }</code></pre>
+    </div>
+    
+            </div>
+
+            <div class="api-example-col">
+                <div class="example-label">Request Body 示例（借用目标 · v1.3.0+）</div>
+                
+    <div class="code-block-container" id="code_46_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_46')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_46" class="language-json">{ <span class="tok-key">&quot;leaseId&quot;</span>: <span class="tok-str">&quot;lease_4f9b2c8e1a7d...&quot;</span> }</code></pre>
     </div>
     
             </div>
@@ -2464,7 +2587,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             
             <div class="api-examples-grid">
             <div class="api-example-col">
-                <div class="example-label">Response Body 示例</div>
+                <div class="example-label">Response Body 示例（含 v1.3.0+ <code>secretEnv</code> 脱敏元数据）</div>
                 
     <div class="code-block-container" id="code_11_wrap">
         <div class="code-header">
@@ -2492,7 +2615,8 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
       <span class="tok-key">&quot;args&quot;</span>: <span class="tok-str">&quot;--port 8080 --silent&quot;</span>,
       <span class="tok-key">&quot;env&quot;</span>: { <span class="tok-key">&quot;APP_ENV&quot;</span>: <span class="tok-str">&quot;production&quot;</span> },
       <span class="tok-key">&quot;secretEnv&quot;</span>: [
-        { <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;API_KEY&quot;</span>, <span class="tok-key">&quot;allowedExe&quot;</span>: <span class="tok-str">&quot;scraper.exe&quot;</span>, <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a...&quot;</span> }
+        { <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;API_KEY&quot;</span>, <span class="tok-key">&quot;allowedExe&quot;</span>: <span class="tok-str">&quot;scraper.exe&quot;</span>, <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a82c1d4b70e5a21f849c36e0b712a&quot;</span> },
+        { <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;GH_TOKEN&quot;</span>, <span class="tok-key">&quot;allowedExe&quot;</span>: <span class="tok-str">&quot;git.exe&quot;</span>, <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_7c1d4e02a8f930b516e2c4a98f01d3b6&quot;</span> }
       ]
     }
   ]
@@ -2787,7 +2911,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
 
             <div class="api-examples-grid">
             <div class="api-example-col">
-                <div class="example-label">归还请求示例 (POST /targets/return)</div>
+                <div class="example-label">Request Body 示例</div>
 
     <div class="code-block-container" id="code_36_wrap">
         <div class="code-header">
@@ -2810,7 +2934,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </div>
 
             <div class="api-example-col">
-                <div class="example-label">借用目标更新示例 (POST /targets/update)</div>
+                <div class="example-label">Response Body 示例</div>
 
     <div class="code-block-container" id="code_37_wrap">
         <div class="code-header">
@@ -2826,16 +2950,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             </button>
         </div>
         <pre><code id="code_37" class="language-json">{
-  <span class="tok-key">&quot;leaseId&quot;</span>: <span class="tok-str">&quot;lease_4f9b2c8e1a7d...&quot;</span>,
-  <span class="tok-key">&quot;proxyNodeId&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>,
-  <span class="tok-key">&quot;dnsMode&quot;</span>: <span class="tok-str">&quot;system&quot;</span>,
-  <span class="tok-key">&quot;args&quot;</span>: <span class="tok-str">&quot;--profile=work&quot;</span>,
-  <span class="tok-key">&quot;env&quot;</span>: { <span class="tok-key">&quot;APP_MODE&quot;</span>: <span class="tok-str">&quot;sandbox&quot;</span> },
-  <span class="tok-key">&quot;routing&quot;</span>: {
-    <span class="tok-key">&quot;processRules&quot;</span>: <span class="tok-str">&quot;git.exe=upstream;*=direct&quot;</span>,
-    <span class="tok-key">&quot;domainRules&quot;</span>: <span class="tok-str">&quot;*.example.com=upstream&quot;</span>,
-    <span class="tok-key">&quot;defaultAction&quot;</span>: <span class="tok-str">&quot;direct&quot;</span>
-  }
+  <span class="tok-key">&quot;status&quot;</span>: <span class="tok-str">&quot;ok&quot;</span>
 }</code></pre>
     </div>
 
@@ -3335,7 +3450,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
 
             <div class="api-examples-grid">
             <div class="api-example-col">
-                <div class="example-label">绑定与移除示例 (POST /api/plugin/v1/targets/update)</div>
+                <div class="example-label">自有目标绑定与移除示例 (<code>targetId</code> · POST /targets/update)</div>
 
     <div class="code-block-container" id="code_43_wrap">
         <div class="code-header">
@@ -3366,6 +3481,39 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
       <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;LEGACY_TOKEN&quot;</span>,
       <span class="tok-key">&quot;remove&quot;</span>: <span class="tok-val">true</span>,
       <span class="tok-key">&quot;allowedExe&quot;</span>: <span class="tok-str">&quot;git.exe&quot;</span>
+    }
+  ]
+}</code></pre>
+    </div>
+
+            </div>
+
+            <div class="api-example-col">
+                <div class="example-label">借用目标绑定示例 (<code>leaseId</code> · v1.3.0+ · POST /targets/update)</div>
+
+    <div class="code-block-container" id="code_47_wrap">
+        <div class="code-header">
+            <div class="code-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="code-lang-tag">JSON</span>
+            </div>
+            <button class="copy-btn" onclick="copyCode(this, 'code_47')" title="复制代码">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span class="copy-text">复制代码</span>
+            </button>
+        </div>
+        <pre><code id="code_47" class="language-json">{
+  <span class="tok-key">&quot;leaseId&quot;</span>: <span class="tok-str">&quot;lease_4f9b2c8e1a7d...&quot;</span>,
+  <span class="tok-key">&quot;secretEnv&quot;</span>: [
+    {
+      <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;OPENAI_API_KEY&quot;</span>,
+      <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-str">&quot;sec_9f3a82c1d4b70e5a21f849c36e0b712a&quot;</span>
+    },
+    {
+      <span class="tok-key">&quot;key&quot;</span>: <span class="tok-str">&quot;LEGACY_TOKEN&quot;</span>,
+      <span class="tok-key">&quot;secretId&quot;</span>: <span class="tok-val">null</span>
     }
   ]
 }</code></pre>
