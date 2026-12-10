@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快速上手与常见问题 - Ghost Proxifier Pro</title>
+    <meta name="description" content="Ghost Proxifier Pro 图文使用说明：安装客户端、配置 HTTP/SOCKS5 上游节点、拖拽启动应用、确认代理生效，以及 DNS、UDP、插件安装和常见问题排查。">
+    <link rel="canonical" href="https://ghostproxifier.com/docs-quickstart.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://ghostproxifier.com/docs-quickstart.html">
+    <link rel="alternate" hreflang="en" href="https://ghostproxifier.com/docs-quickstart-en.html">
+    <link rel="alternate" hreflang="x-default" href="https://ghostproxifier.com/docs-quickstart-en.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Ghost Proxifier Pro 快速上手">
+    <meta property="og:description" content="从配置第一个上游节点到确认应用代理生效，配合界面截图完成首次使用。">
+    <meta property="og:url" content="https://ghostproxifier.com/docs-quickstart.html">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://ghostproxifier.com/process.png">
+    <link rel="icon" href="logo.png" type="image/png">
+    <link rel="stylesheet" href="docs-quickstart.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <header class="topbar"><div class="topbar-inner">
+        <a class="brand" href="index_zh.html"><img src="logo.png" alt="">Ghost Proxifier Pro</a>
+        <nav aria-label="主导航"><a href="index_zh.html">官网首页</a><a href="docs-plugin-sdk.html">插件开发</a><a href="docs-quickstart-en.html" lang="en" hreflang="en">English</a></nav>
+    </div></header>
+    <div class="layout">
+        <nav class="toc" aria-label="文档目录"><strong>快速上手</strong>
+            <a href="#prepare">开始前的准备</a><a href="#install">01 安装与启动</a><a href="#upstream">02 配置上游节点</a><a href="#launch">03 启动目标应用</a><a href="#verify">04 确认代理生效</a><a href="#dns-udp">DNS 与 UDP</a><a href="#plugins">安装与使用插件</a><a href="#troubleshoot">常见问题排查</a>
+        </nav>
+        <main id="main">
+            <div class="eyebrow">使用文档 / QUICK START</div>
+            <h1>让第一个应用走代理</h1>
+            <p class="lead">准备一个可用的上游节点，从 Ghost 中启动应用，再确认连接状态。第一次使用先保持默认 DNS 和路由设置。</p>
+            <p class="meta">适用版本 1.3.0+ · Windows 10 / 11 64 位 · 更新于 2026-12-11</p>
+            <div class="steps" aria-label="操作概览"><div><b>01</b>选好上游节点</div><div><b>02</b>拖入并启动应用</div><div><b>03</b>检查状态与流量</div></div>
+            <a class="button" href="https://github.com/liliBestCoder/ghost-proxifier-pro/releases/latest">下载最新客户端</a>
+
+            <section id="prepare"><h2>开始前的准备</h2>
+                <p>准备一个可用的 <strong>HTTP CONNECT 或 SOCKS5 代理</strong>。可以使用已有代理客户端在本机提供的监听端口，也可以填写可直接连接的远程代理节点。</p>
+                <ul><li>确认代理协议、IPv4 地址、端口，以及节点是否需要用户名和密码。</li><li>若使用本机代理客户端，先启动它，并确认其节点本身能够访问目标网络。</li><li>订阅链接、网页地址和节点域名不能直接当作当前版本的上游地址；可先交给支持该配置的代理客户端，再使用它的本地 HTTP/SOCKS5 端口。</li></ul>
+            </section>
+
+            <section id="install"><h2><span>01 / INSTALL</span>安装并启动客户端</h2>
+                <div class="table-wrap"><table><thead><tr><th>下载项</th><th>适合谁</th><th>怎么启动</th></tr></thead><tbody>
+                    <tr><td>Windows 标准安装版 .msi</td><td>日常使用，推荐首次安装</td><td>运行安装向导，完成后从开始菜单或快捷方式启动。</td></tr>
+                    <tr><td>便携版 .zip</td><td>希望解压到独立目录使用</td><td>完整解压后运行 ghost-proxifier.exe，保留同目录的 DLL、启动器和签名文件。</td></tr>
+                </tbody></table></div>
+                <p>按系统提示完成安装。便携版首次启动也可能请求管理员授权，以配置配套安全服务；便携版不是只有一个 EXE 的单文件程序。</p>
+                <div class="note"><p><strong>遇到下载或运行拦截：</strong>先核对文件是否来自本项目官方 Releases，查看安全软件记录。不要从不明来源补 DLL，也不要长期关闭系统防护；文件缺失时可重新获取完整包，或用 MSI 的 Repair 修复。</p></div>
+            </section>
+
+            <section id="upstream"><h2><span>02 / UPSTREAM</span>添加并选中一个可用节点</h2>
+                <ol><li>打开左侧 <strong>上游节点</strong>，点击 <strong>添加节点</strong>，或选择自动探测到的本机代理。</li><li>按实际监听配置选择 HTTP 或 SOCKS5，填写 <strong>IPv4 地址:端口</strong>，例如 <code>127.0.0.1:1080</code>。这个端口只是示例，以代理客户端显示的实际值为准。</li><li>需要认证时填写用户名和密码，保存后将节点切换为 <strong>当前使用</strong>。</li><li>点击 <strong>检测全部延迟</strong>，确认节点显示可用。检测使用的是“设置 → 网络检测”里的地址，结果只代表该地址的连通性。</li></ol>
+                <figure><a href="upstream.png" target="_blank" rel="noopener"><img src="upstream.png" alt="上游节点页面：添加节点、检测延迟，以及当前使用和可用状态" loading="lazy"></a><figcaption>上游节点页示意。点击截图可查看原图，协议与端口以自己的代理配置为准。</figcaption></figure>
+                <p>首次验证建议使用一个稳定节点和一个应用。需要为不同应用分配不同出口时，再通过应用卡片的独立上游配置调整。</p>
+            </section>
+
+            <section id="launch"><h2><span>03 / LAUNCH</span>从 Ghost 启动目标应用</h2>
+                <ol><li><strong>先完全退出目标应用及其后台、托盘和子进程。</strong>已有实例可能接管新的启动请求，导致本次注入没有生效。</li><li>进入 <strong>进程管理</strong>，将快捷方式 <code>.lnk</code> 或 <code>.exe</code> 拖入“智能探测”区域；也可使用“手动选择”。</li><li>应用会加入托管列表。通过 Ghost 中的应用卡片启动，观察卡片状态灯与子进程数量。</li><li>终端场景可以使用页面中的 CMD / PowerShell 入口，再从被代理的终端启动命令行程序。</li></ol>
+                <figure><a href="process.png" target="_blank" rel="noopener"><img src="process.png" alt="进程管理页面：智能探测、手动选择、CMD 和 PowerShell 入口，以及应用卡片状态灯" loading="lazy"></a><figcaption>进程管理页示意。卡片状态灯、进程数量和后续流量是首次排查的重要线索。</figcaption></figure>
+            </section>
+
+            <section id="verify"><h2><span>04 / VERIFY</span>确认这次代理确实生效</h2>
+                <ul><li><strong>看运行状态：</strong>应用卡片显示运行状态，并出现对应进程或子进程。</li><li><strong>看网络活动：</strong>在目标应用发起网络请求，再检查 Ghost 的流量统计和日志是否有对应记录。</li><li><strong>核对出口：</strong>若目标是浏览器，在该受管浏览器中打开你信任的 IP 查询服务，确认出口与所选代理一致。其他独立启动的浏览器不能代表目标程序。</li></ul>
+                <div class="note"><p>节点“可用”和应用状态灯分别反映不同环节。完整确认需要结合实际请求、日志与出口结果；如果配置了直连路由，命中直连规则的请求会使用本机出口。</p></div>
+            </section>
+
+            <section id="dns-udp"><h2>DNS、UDP 与分流设置</h2>
+                <p><strong>DNS：</strong>首次使用保持默认设置。需要代理解析时，到“DNS 安全”检查相关开关；严格模式下，上游解析失败可能表现为应用无法解析域名，应先检查节点与日志。</p>
+                <p><strong>UDP：</strong>HTTP CONNECT 节点仅承载 TCP。需要 UDP 的游戏、语音等场景，使用支持 UDP ASSOCIATE 的 SOCKS5 节点，并在上游节点中开启、通过 UDP 中继验证。验证失败时保持阻断，不能据 TCP 延迟判断 UDP 已可用。</p>
+                <p><strong>分流：</strong>首次连通后再按应用设置独立上游、DNS 或路由名单。添加直连规则后，按规则命中的连接会走直连；修改后重启目标应用并重新验证。</p>
+            </section>
+
+            <section id="plugins"><h2>安装与使用插件</h2>
+                <ol><li>进入 <strong>插件中心 → 插件商店</strong>，选择插件并安装。</li><li>在已安装列表启用，阅读并确认它请求的权限。Python / Node 插件还需要本机具备其清单要求的运行时。</li><li>启用后从插件卡片打开，或在进程管理页底部的插件抽屉中使用。无界面插件只显示运行状态。</li><li>不再使用时停用插件；更新和卸载也在插件中心管理。</li></ol>
+                <p>普通商店安装使用默认设置即可。本地 <code>.gpkg</code> 调试需开启开发者模式，适合开发者或明确了解来源的测试者。自己开发插件请阅读 <a href="docs-plugin-sdk.html#quickstart">插件开发快速开始</a>。</p>
+            </section>
+
+            <section id="troubleshoot"><h2>遇到问题，先查这一页</h2>
+                <details><summary>拖进去以后状态灯不亮，或者打开的是原来的窗口？</summary><p>检查任务管理器和托盘中是否仍有目标程序或子进程。完全退出后通过 Ghost 重新启动，确认所选路径是真正的程序入口。应用自动更新后，可重新添加当前快捷方式或 EXE。</p></details>
+                <details><summary>上游节点显示不可用？</summary><p>检查代理客户端是否运行、协议与端口是否匹配、认证信息是否正确，以及“设置 → 网络检测”的检测地址是否能经该节点访问。当前上游地址支持 IPv4 字面量，不直接支持域名或 IPv6。</p></details>
+                <details><summary>节点可用，应用仍然无法联网？</summary><p>先确认应用确实从 Ghost 启动，再检查卡片独立上游、DNS 设置和路由名单。结合应用发请求时的日志定位；检测地址能通不代表所有目标网站都能通。</p></details>
+                <details><summary>网页正常，但游戏或语音不通？</summary><p>先确认业务是否需要 UDP。HTTP 节点不能承载 UDP；SOCKS5 也需要上游服务支持并通过客户端的 UDP 中继验证。某些应用对注入或运行环境有额外限制，状态灯不代表全部协议都已验证。</p></details>
+                <details><summary>提示缺少 ghost_launcher 或 DLL 文件？</summary><p>检查安全软件隔离记录和包完整性。MSI 可再次运行并选择 Repair；便携版请重新完整解压到独立目录。不要只复制主 EXE，也不要从其他网站补同名文件。</p></details>
+                <details><summary>启动时提示安全服务未就绪或端口被占用？</summary><p>按弹窗核对服务安装或修复状态。若提示具体占用进程，先确认该进程用途，再释放冲突或关闭重复实例；保留弹窗中的错误码便于反馈。</p></details>
+                <details><summary>反馈问题需要提供什么？</summary><p>提供客户端版本、MSI/便携版、Windows 版本、目标应用与版本、复现步骤、错误截图和相关时段的日志。发布前遮盖代理账号、密码、Token、API Key、私人路径和业务域名。可在 <a href="https://github.com/liliBestCoder/ghost-proxifier-pro/issues">GitHub Issues</a> 提交问题。</p></details>
+            </section>
+            <footer>文档：Ghost Proxifier contributors · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a> · <a href="index_zh.html">返回官网</a> · <a href="docs-plugin-sdk.html">插件开发指南</a></footer>
+        </main>
+    </div>
+</body>
+</html>

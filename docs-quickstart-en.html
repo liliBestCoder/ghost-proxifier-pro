@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Start and Troubleshooting - Ghost Proxifier Pro</title>
+    <meta name="description" content="Set up Ghost Proxifier Pro: install the Windows client, configure an HTTP or SOCKS5 upstream, launch an application, verify its traffic, and troubleshoot DNS, UDP and plugins.">
+    <link rel="canonical" href="https://ghostproxifier.com/docs-quickstart-en.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://ghostproxifier.com/docs-quickstart.html">
+    <link rel="alternate" hreflang="en" href="https://ghostproxifier.com/docs-quickstart-en.html">
+    <link rel="alternate" hreflang="x-default" href="https://ghostproxifier.com/docs-quickstart-en.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Ghost Proxifier Pro Quick Start">
+    <meta property="og:description" content="Configure an upstream, launch your first application and verify its proxy connection.">
+    <meta property="og:url" content="https://ghostproxifier.com/docs-quickstart-en.html">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_CN">
+    <meta property="og:image" content="https://ghostproxifier.com/process.png">
+    <link rel="icon" href="logo.png" type="image/png">
+    <link rel="stylesheet" href="docs-quickstart.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar"><div class="topbar-inner">
+        <a class="brand" href="/"><img src="logo.png" alt="">Ghost Proxifier Pro</a>
+        <nav aria-label="Main navigation"><a href="/">Home</a><a href="docs-plugin-sdk.html">Plugin SDK</a><a href="docs-quickstart.html" lang="zh-CN" hreflang="zh-CN">中文</a></nav>
+    </div></header>
+    <div class="layout">
+        <nav class="toc" aria-label="Contents"><strong>QUICK START</strong>
+            <a href="#prepare">Before you start</a><a href="#install">01 Install</a><a href="#upstream">02 Configure an upstream</a><a href="#launch">03 Launch an application</a><a href="#verify">04 Verify the connection</a><a href="#dns-udp">DNS and UDP</a><a href="#plugins">Install plugins</a><a href="#troubleshoot">Troubleshooting</a>
+        </nav>
+        <main id="main">
+            <div class="eyebrow">USER GUIDE / QUICK START</div>
+            <h1>Proxy your first application</h1>
+            <p class="lead">Choose a working upstream, launch an application through Ghost, then verify its traffic. Keep the default DNS and routing settings for your first connection.</p>
+            <p class="meta">Version 1.3.0+ · Windows 10 / 11, 64-bit · Updated December 11, 2026</p>
+            <div class="steps" aria-label="Overview"><div><b>01</b>Choose an upstream</div><div><b>02</b>Launch your application</div><div><b>03</b>Verify its traffic</div></div>
+            <a class="button" href="https://github.com/liliBestCoder/ghost-proxifier-pro/releases/latest">Download the latest client</a>
+            <section id="prepare"><h2>Before you start</h2>
+                <p>Prepare a working <strong>HTTP CONNECT or SOCKS5 proxy</strong>. This can be a local proxy client’s listening port or a reachable remote proxy server.</p>
+                <ul><li>Check the protocol, IPv4 address, port and any required credentials.</li><li>For a local proxy, start that client and confirm its own connection works.</li><li>Subscription links, website URLs and hostnames are not upstream addresses in the current client. A separate proxy client can handle such configurations and expose a local HTTP/SOCKS5 port.</li></ul>
+            </section>
+            <section id="install"><h2><span>01 / INSTALL</span>Install and start Ghost</h2>
+                <div class="table-wrap"><table><thead><tr><th>Package</th><th>Use case</th><th>Start</th></tr></thead><tbody><tr><td>MSI installer</td><td>Recommended for everyday use</td><td>Complete the installer, then open Ghost from its shortcut or Start menu.</td></tr><tr><td>Portable ZIP</td><td>A separate extracted directory</td><td>Extract the entire archive and run ghost-proxifier.exe. Keep its DLLs, launchers and signature files together.</td></tr></tbody></table></div>
+                <p>Follow the system prompts. The portable package may also request administrator approval on first launch to set up its companion security service.</p>
+                <div class="note"><p>If a download or component is blocked, verify the official Release source and review security software records. Use the MSI Repair option or obtain a complete package when files are missing; avoid unrelated DLL downloads and permanently disabling protection.</p></div>
+            </section>
+            <section id="upstream"><h2><span>02 / UPSTREAM</span>Select a working proxy node</h2>
+                <ol><li>Open <strong>Upstream Nodes</strong> and add a node, or choose an automatically detected local proxy.</li><li>Match the actual HTTP/SOCKS5 listener and enter <strong>IPv4:port</strong>. For example, <code>127.0.0.1:1080</code> is only an example; use your proxy client’s real port.</li><li>Enter credentials if required, save and mark the node as currently active.</li><li>Run the latency check. It tests the URL configured under Settings → Network Detection, rather than every possible destination.</li></ol>
+                <figure><a href="upstream.png" target="_blank" rel="noopener"><img src="upstream.png" alt="Upstream page showing add node, latency check and the currently active node" loading="lazy"></a><figcaption>Upstream page reference, shown in Chinese. Open the image to view it at full size.</figcaption></figure>
+                <p>Start with one node and one application. Set separate per-application upstreams after this first connection works.</p>
+            </section>
+            <section id="launch"><h2><span>03 / LAUNCH</span>Start the application through Ghost</h2>
+                <ol><li><strong>Fully close the application, its tray instance and child processes first.</strong> An existing instance may take over a new launch without being injected.</li><li>Open Process Management and drag in its <code>.lnk</code> shortcut or <code>.exe</code>, or use Manual Selection.</li><li>Launch from its managed card and observe the activity indicator and process count.</li><li>For command-line programs, use the CMD or PowerShell entry and launch your command from that managed terminal.</li></ol>
+                <figure><a href="process.png" target="_blank" rel="noopener"><img src="process.png" alt="Process management page showing application selection, terminal entries and status indicators" loading="lazy"></a><figcaption>Process management reference. Indicators, process counts and subsequent traffic help verify the launch.</figcaption></figure>
+            </section>
+            <section id="verify"><h2><span>04 / VERIFY</span>Confirm the proxy is working</h2>
+                <ul><li><strong>Status:</strong> the application card is active and shows its corresponding processes.</li><li><strong>Traffic:</strong> make a network request in that application, then check its traffic statistics and logs.</li><li><strong>Egress:</strong> for a managed browser, open an IP check service you trust in that same browser and compare the exit address with your selected proxy.</li></ul>
+                <div class="note"><p>Node health and application status check different stages. Combine them with real requests and egress verification. Requests matching a direct-routing rule use the local connection.</p></div>
+            </section>
+            <section id="dns-udp"><h2>DNS, UDP and routing</h2>
+                <p><strong>DNS:</strong> keep the defaults initially. Review DNS Security when changing resolution behavior. Under strict mode an upstream DNS failure may stop resolution; check the upstream and logs first.</p>
+                <p><strong>UDP:</strong> HTTP CONNECT carries TCP only. UDP applications need a SOCKS5 upstream supporting UDP ASSOCIATE, with UDP relay enabled and successfully verified in Ghost. A successful TCP latency test does not establish UDP support.</p>
+                <p><strong>Routing:</strong> configure per-application nodes, DNS or direct-routing rules after the basic setup works. Restart the application and verify again after changes.</p>
+            </section>
+            <section id="plugins"><h2>Install and use plugins</h2>
+                <ol><li>Open Plugin Center → Store and install a plugin.</li><li>Enable it in the installed list and review its requested permissions. Python/Node plugins require their declared runtime on your machine.</li><li>Open its card or use the plugin drawer at the bottom of Process Management. Headless plugins only show their running state.</li><li>Disable, update or uninstall it from Plugin Center when needed.</li></ol>
+                <p>Normal store installation uses the default settings. Local <code>.gpkg</code> testing requires developer mode. Plugin authors can start with the <a href="docs-plugin-sdk.html#quickstart">SDK quick start</a>.</p>
+            </section>
+            <section id="troubleshoot"><h2>Troubleshooting</h2>
+                <details><summary>The activity indicator stays off or the old window opens</summary><p>Close the tray instance and all child processes in Task Manager, then launch through Ghost again. Confirm the executable path, especially after the application updates.</p></details>
+                <details><summary>The upstream is unavailable</summary><p>Check the local proxy process, protocol, actual listening port, credentials and configured health-check URL. Upstream addresses currently require IPv4 literals, not hostnames or IPv6.</p></details>
+                <details><summary>The node works but the application cannot connect</summary><p>Check that Ghost launched the application, then review its independent upstream, DNS and routing settings alongside logs recorded during an actual request.</p></details>
+                <details><summary>Web pages work but a game or voice call does not</summary><p>Check whether UDP is required. HTTP nodes cannot relay UDP; SOCKS5 nodes also need UDP support and successful relay verification. Some applications impose additional restrictions on injection.</p></details>
+                <details><summary>A launcher, DLL, service or port error appears</summary><p>Review security software quarantine records and package completeness. Repair an MSI installation or extract a fresh complete portable package. Follow service/port diagnostics and identify a reported occupying process before changing it.</p></details>
+                <details><summary>What to include in a bug report</summary><p>Include client and Windows versions, MSI/portable package, target application version, reproduction steps, error screenshots and relevant logs. Redact passwords, tokens, API keys, private paths and business domains before posting to <a href="https://github.com/liliBestCoder/ghost-proxifier-pro/issues">GitHub Issues</a>.</p></details>
+            </section>
+            <footer>Ghost Proxifier contributors · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a> · <a href="/">Home</a> · <a href="docs-plugin-sdk.html">Plugin developer guide</a></footer>
+        </main>
+    </div>
+</body>
+</html>

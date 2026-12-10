@@ -166,6 +166,8 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
 
 ## Quick Start
 
+[Step-by-step setup and troubleshooting](https://ghostproxifier.com/docs-quickstart-en.html)
+
 1. Download and launch Ghost Proxifier Pro from [Releases](https://github.com/liliBestCoder/ghost-proxifier-pro/releases).
 2. Configure upstream HTTP / SOCKS5 proxy and DNS settings.
 3. Drop the target shortcut or `.exe` file into the window and start the proxied process.

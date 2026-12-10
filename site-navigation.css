@@ -1,0 +1,10 @@
+.getting-started { margin:14px 0 4px; color:var(--text-dim); font-size:.9rem; }
+.getting-started a { color:var(--primary); text-underline-offset:4px; }
+.navbar .nav-links a { white-space:nowrap; }
+@media(min-width:1101px) { .navbar .nav-links { gap:20px; font-size:.9rem; } }
+@media(max-width:1100px) {
+    .navbar .hamburger { display:flex; }
+    .navbar .nav-links { position:fixed; top:0; right:-100%; width:75%; max-width:340px; height:100vh; flex-direction:column; background:rgba(10,10,12,.98); border-left:1px solid var(--glass-border); padding:100px 30px 35px; gap:22px; transition:right .3s; z-index:1050; overflow-y:auto; }
+    .navbar .nav-links.open { right:0; }
+    .navbar .nav-links a { font-size:1.05rem; }
+}

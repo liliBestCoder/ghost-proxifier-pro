@@ -166,6 +166,8 @@
 
 ## 快速使用
 
+[图文快速上手与常见问题](https://ghostproxifier.com/docs-quickstart.html)
+
 1. 从 [Releases](https://github.com/liliBestCoder/ghost-proxifier-pro/releases) 下载并启动 Ghost Proxifier Pro。
 2. 在界面中配置上游 HTTP / SOCKS5 代理和 DNS 设置。
 3. 将目标程序的快捷方式或 `.exe` 文件拖入窗口，启动代理进程。

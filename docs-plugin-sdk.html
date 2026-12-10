@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>插件开发文档 - Ghost Proxifier Pro 官方开发者中心</title>
     <meta name="description" content="Ghost Proxifier 插件开发文档：微内核两层沙箱体系、Token stdin 握手机制、Target 借用租约、只写凭据保险箱（secretEnv）、插件 API 接口速查表、安全约束规范与 Python 实战案例。">
+    <link rel="canonical" href="https://ghostproxifier.com/docs-plugin-sdk.html">
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -683,6 +684,9 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
     .repo-cards-grid { grid-template-columns: 1fr; }
 }
 
+        .doc-section a { color: #67e8f9; text-underline-offset: 3px; }
+        .doc-section a:hover { color: #cffafe; }
+        .doc-section a:focus-visible, .copy-btn:focus-visible { outline: 2px solid #67e8f9; outline-offset: 4px; }
     </style>
 </head>
 <body>
@@ -714,6 +718,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
 
         <div class="nav-right">
             <a href="index_zh.html" class="nav-link" title="返回官网首页">官网</a>
+            <a href="docs-quickstart.html" class="nav-link">使用文档</a>
             <a href="https://github.com/liliBestCoder/ghost-plugin-sdk" target="_blank" class="nav-link" title="官方 Plugin SDK 仓库 (GitHub)">SDK 仓库</a>
             <a href="https://qun.qq.com/universal-share/share?ac=1&amp;authKey=gFOuUvz9PJevqf7FB4BEgbACaMJ6RihPozcB0LdB5En8jAU%2B1ixTfx8%2FyZkoC5xN&amp;busi_data=eyJncm91cENvZGUiOiI5NDUxMzg0MDgiLCJ0b2tlbiI6Ilc3Zm41TUQ1RkU1alFNOUVxMW5hckVNZmpqSFN6V25JcUtyK3duaFZWYisyblVsSEdFNzZ3RUQrTmt3enVIajgiLCJ1aW4iOiIxODcxODE0NzQ5In0%3D&amp;data=u7S-lMspdK2PJy1DWRR7cda6y4mYYoKKmA_GaiXg1g_ArnccknlAlDz-zbdWg2H5s7nt_PrY47zqHFCZI8Ffaw&amp;svctype=4&amp;tempid=h5_group_info" target="_blank" class="nav-btn-qq" title="官方开发者审核与支持群">加入开发者 QQ 群</a>
         </div>
@@ -729,7 +734,11 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
             <div class="sidebar-menu-title">文档章节目录</div>
             <nav class="menu-list" id="menuList">
                 
-    <button class="menu-item active" data-target="overview" onclick="switchSection('overview')">
+    <button class="menu-item active" data-target="quickstart" onclick="switchSection('quickstart')">
+        <span class="menu-icon">▶</span>
+        <div class="menu-info"><span class="menu-title">第一个插件</span></div>
+    </button>
+    <button class="menu-item" data-target="overview" onclick="switchSection('overview')">
         <span class="menu-icon">🏗️</span>
         <div class="menu-info">
             <span class="menu-title">运行体系与架构</span>
@@ -780,7 +789,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
     <button class="menu-item" data-target="examples" onclick="switchSection('examples')">
         <span class="menu-icon">🚀</span>
         <div class="menu-info">
-            <span class="menu-title">生产级实战案例</span>
+            <span class="menu-title">API 实战示例</span>
         </div>
     </button>
     
@@ -796,8 +805,29 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         </aside>
 
         <main class="docs-main" id="docsMain">
+    <section class="doc-section active" id="sec-quickstart">
+        <div class="section-content-wrap">
+            <div class="doc-badge-pill">从可运行的模板开始</div>
+            <h1 class="section-title" id="quickstart">创建你的第一个插件</h1>
+            <p class="section-lead">准备 Windows、Git、Python 3.9+ 和 Ghost Proxifier 1.3.0+。公开 SDK 已包含可直接运行的模板，无需访问客户端私有仓库。</p>
+            <h2 class="sub-heading">1. 创建并打包</h2>
+            <div class="code-block-container">
+                <div class="code-header"><span class="code-lang-tag">POWERSHELL</span><button class="copy-btn" onclick="copyCode(this, 'code_quickstart')"><span class="copy-text">复制代码</span></button></div>
+                <pre><code id="code_quickstart">git clone https://github.com/liliBestCoder/ghost-plugin-sdk.git
+python ghost-plugin-sdk/tools/create_plugin.py my-plugin --id io.github.yourname.my-plugin --name "My plugin"
+python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --min-app-version 1.3.0</code></pre>
+            </div>
+            <p class="doc-p">将 <code>yourname</code> 换为自己的作者标识。模板默认无界面、不申请权限；只依赖 Python 标准库。源码在 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk/tree/main/examples/plugin-template">SDK 内的 examples/plugin-template</a>。</p>
+            <h2 class="sub-heading">2. 本地安装，确认运行与停止</h2>
+            <ol class="doc-list"><li>在客户端 <strong>设置 → 插件设置</strong> 开启插件开发者模式。</li><li>到 <strong>插件中心 → 已安装插件 → 从本地安装</strong>，选择 <code>dist/io.github.yourname.my-plugin-0.1.0.gpkg</code>。</li><li>启用后卡片显示运行中即表示握手成功；停用后应正常停止。这个模板不会弹出新窗口。</li></ol>
+            <h2 class="sub-heading">3. 加入 API 能力，再准备发布</h2>
+            <p class="doc-p"><a href="https://github.com/liliBestCoder/ghost-plugin-sdk/tree/main/examples/flow-guard">Flow Guard 示例</a>演示通知、日志、统计和停止事件。完整的签名、Release 与审核步骤见 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk/blob/main/docs/plugin-sdk/publish-walkthrough.md">公开发布走查</a>。上架统一通过开发者 QQ 群 945138408；GitHub issue 用于问题反馈。</p>
+            <div class="callout-card callout-security"><div class="callout-body"><p><strong>版本规则：</strong>标准 v1 权限组需要 1.2.2+；<code>ghost.target.borrow.v1</code> 与 <code>ghost.secret_env.v1</code> 需要 1.3.0+。请同时更新 SDK 并设置正确的 <code>--min-app-version</code>，仅提高版本号不会修复旧工具不识别权限的问题。</p><p><strong>许可：</strong>公开 SDK 工具和模板采用 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk/blob/main/LICENSE">MIT</a>；开发文档采用 <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>，署名 Ghost Proxifier contributors。客户端许可独立。</p></div></div>
+            <div class="doc-pager"><button class="pager-btn pager-next" onclick="switchSection('overview')"><span class="pager-sub">下一节 →</span><span class="pager-title">运行体系与架构</span></button></div>
+        </div>
+    </section>
             
-    <section class="doc-section active" id="sec-overview">
+    <section class="doc-section" id="sec-overview">
         <div class="section-content-wrap">
             
         <div class="doc-badge-pill">微内核与沙箱模型</div>
@@ -847,7 +877,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                         <div class="arch-title">外部沙箱插件 (Standard)</div>
                         <ul class="arch-list">
                             <li>商店下载 (.gpkg) 或本地导入</li>
-                            <li>开发者 Ed25519 签名 + 官方代签</li>
+                            <li>开发者签名 + 官方根签名注册表</li>
                             <li>严格属主隔离 + Target 借用租约</li>
                             <li>只写凭据保险箱 (secretEnv) + 宿主双侧启动门禁</li>
                         </ul>
@@ -863,7 +893,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                 <br>随主安装包发行（位于 <code>&lt;InstallDir&gt;\plugins\builtin\&lt;id&gt;\</code>）。主程序在编译期固化二进制 SHA-256 白名单（<code>trust_chain.h</code> 中的 <code>kBuiltinWhitelist</code>）。拥有<strong>全局共享命名空间 (Global)</strong>，可直接调度管理系统内所有 Target 进程与出口节点。
             </li>
             <li><strong>外部插件 (Tier 2: External / Standard / Out-of-Tree)</strong>：
-                <br>通过官方插件商店下载安装（<code>registry</code>）或开发者模式本地导入（<code>local</code>）。依赖 Ed25519 证书信任链签名验证。受<strong>属主单向隔离命名空间 (Owner-Only)</strong> 约束，只能读写自己名下创建的资源，严禁窥探或篡改其他插件或用户的全局配置。
+                <br>通过官方插件商店下载安装（<code>registry</code>）或开发者模式本地导入（<code>local</code>）。依赖 注册表根签名与开发者 ECDSA P-256 / SHA-256 发布签名验证。受<strong>属主单向隔离命名空间 (Owner-Only)</strong> 约束，只能读写自己名下创建的资源，严禁窥探或篡改其他插件或用户的全局配置。
             </li>
         </ul>
 
@@ -952,7 +982,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
                     <tr>
                         <td><strong>完整性校验</strong></td>
                         <td><span class="doc-badge badge-purple">编译期 SHA-256 固化白名单</span></td>
-                        <td>开发者 Ed25519 签名 + 官方代签证书信任链</td>
+                        <td>开发者签名 + 官方根签名注册表</td>
                     </tr>
                     <tr>
                         <td><strong>运行凭据</strong></td>
@@ -5097,7 +5127,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
         </div>
 
         <h3 class="sub-heading">4.2 SDK 与官方模板仓库位置</h3>
-        <p class="doc-p">开发者无需从零手写握手与打包代码，所有 SDK 工具链、规范与生产级实战示例均已开源在专门的 GitHub 独立仓库中：</p>
+        <p class="doc-p">公开 SDK 包含打包工具、协议规范和可运行模板，可直接开始开发。工具与模板采用 MIT，文档采用 CC BY 4.0；独立参考插件保留各自的许可。</p>
 
         <!-- Corrected SDK Repositories -->
         <div class="repo-cards-grid">
@@ -5239,7 +5269,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
             
         <div class="doc-badge-pill">工具链与上架</div>
         <h2 class="section-title">五、 打包、本地调试与官方发布上架</h2>
-        <p class="section-lead">Ghost Proxifier 采用中心化官方审核机制，以确保插件生态不被供应链病毒、木马或恶意挖矿程序污染。所有上架商店的插件均由官方离线私钥统一代签！</p>
+        <p class="section-lead">插件由开发者签名发布描述，官方审核后，对登记开发者公钥的注册表进行离线根签名。客户端分别验证两层签名，再核对包大小与哈希。审核不要求开发者提供私钥。</p>
 
         <h3 class="sub-heading">5.1 本地开发与调试流程（开发者模式）</h3>
         <div class="steps-container">
@@ -5348,7 +5378,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
             </table>
         </div>
 
-        <h4 style="margin: 24px 0 12px 0; color: #fff; font-size: 1rem;">官方审核与代签流程链路：</h4>
+        <h4 style="margin: 24px 0 12px 0; color: #fff; font-size: 1rem;">开发者签名、官方审核与注册表发布：</h4>
         <!-- Visual Roadmap Flow -->
         <div class="roadmap-diagram">
             <div class="roadmap-step">
@@ -5378,8 +5408,8 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
             <div class="roadmap-step rm-highlight">
                 <div class="rm-num rm-num-glow">4</div>
                 <div class="rm-info">
-                    <div class="rm-title" style="color: #00f2ff;">官方 Ed25519 签名</div>
-                    <div class="rm-desc">离线私钥签名，打包装配官方证书链</div>
+                    <div class="rm-title" style="color: #00f2ff;">官方注册表根签名</div>
+                    <div class="rm-desc">离线根签名注册表，登记开发者公钥</div>
                 </div>
             </div>
             <div class="rm-arrow">➔</div>
@@ -5400,7 +5430,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
         
         <button class="pager-btn pager-next" onclick="switchSection('examples')">
             <span class="pager-sub">下一节 →</span>
-            <span class="pager-title">🚀 生产级实战案例</span>
+            <span class="pager-title">🚀 API 实战示例</span>
         </button>
         </div>
         </div>
@@ -5411,8 +5441,8 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
         <div class="section-content-wrap">
             
         <div class="doc-badge-pill">端到端参考实现</div>
-        <h2 class="section-title">六、 生产级插件全流程实战案例 (Python)</h2>
-        <p class="section-lead">下面是一个符合官方全部安全规范、功能完备的 Python 生产级插件示例。涵盖：<strong>管道握手、Token 安全持有、区分普通/审批超时 API 调用、优雅停止监听与降级保护</strong>。</p>
+        <h2 class="section-title">六、 可打包的 API 实战案例 (Python)</h2>
+        <p class="section-lead">下面展示公开 SDK 的 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk/tree/main/examples/flow-guard">Flow Guard API 示例</a>，演示握手、Token 内存持有、通知、统计、日志和优雅停止。外部插件只看到自身权限范围内的目标；示例没有创建 Target 时，目标数量为零是正常结果。</p>
 
         <h3 class="sub-heading">6.1 <code>manifest.json</code> 清单配置</h3>
         
@@ -5430,30 +5460,18 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
             </button>
         </div>
         <pre><code id="code_32" class="language-json">{
-  <span class="tok-key">&quot;v&quot;</span>: <span class="tok-val">1</span>,
-  <span class="tok-key">&quot;id&quot;</span>: <span class="tok-str">&quot;io.github.dev.flow-guard&quot;</span>,
-  <span class="tok-key">&quot;version&quot;</span>: <span class="tok-str">&quot;<span class="tok-val">1</span>.<span class="tok-val">0</span>.<span class="tok-val">0</span>&quot;</span>,
-  <span class="tok-key">&quot;name&quot;</span>: {
-    <span class="tok-key">&quot;zh&quot;</span>: <span class="tok-str">&quot;流量巡检卫士&quot;</span>,
-    <span class="tok-key">&quot;en&quot;</span>: <span class="tok-str">&quot;Flow Guard&quot;</span>
-  },
-  <span class="tok-key">&quot;description&quot;</span>: {
-    <span class="tok-key">&quot;zh&quot;</span>: <span class="tok-str">&quot;实时监控目标进程的健康状态与流量，并在异常时发出提醒。&quot;</span>,
-    <span class="tok-key">&quot;en&quot;</span>: <span class="tok-str">&quot;Monitor process health and traffic in real-time.&quot;</span>
-  },
-  <span class="tok-key">&quot;author&quot;</span>: { <span class="tok-key">&quot;name&quot;</span>: <span class="tok-str">&quot;Dev Team&quot;</span>, <span class="tok-key">&quot;url&quot;</span>: <span class="tok-str">&quot;https://github.com/dev&quot;</span> },
-  <span class="tok-key">&quot;homepage&quot;</span>: <span class="tok-str">&quot;https://github.com/dev/flow-guard&quot;</span>,
-  <span class="tok-key">&quot;category&quot;</span>: <span class="tok-str">&quot;productivity&quot;</span>,
-  <span class="tok-key">&quot;entry&quot;</span>: <span class="tok-str">&quot;main.py&quot;</span>,
-  <span class="tok-key">&quot;runtime&quot;</span>: { <span class="tok-key">&quot;kind&quot;</span>: <span class="tok-str">&quot;python&quot;</span>, <span class="tok-key">&quot;minVersion&quot;</span>: <span class="tok-str">&quot;<span class="tok-val">3</span>.<span class="tok-val">9</span>&quot;</span> },
-  <span class="tok-key">&quot;ui&quot;</span>: { <span class="tok-key">&quot;embedded&quot;</span>: <span class="tok-val">false</span> },
-  <span class="tok-key">&quot;standalone&quot;</span>: <span class="tok-val">true</span>,
-  <span class="tok-key">&quot;permissions&quot;</span>: [
-    &quot;ghost.target.v1&quot;,
-    &quot;ghost.stats.v1&quot;,
-    &quot;ghost.ui.v1&quot;,
-    &quot;ghost.log.v1&quot;
-  ]
+  &quot;v&quot;: 1,
+  &quot;id&quot;: &quot;io.github.example.flow-guard&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;name&quot;: {&quot;zh&quot;: &quot;流量巡检示例&quot;, &quot;en&quot;: &quot;Flow Guard Example&quot;},
+  &quot;description&quot;: {&quot;zh&quot;: &quot;演示握手、只读统计、日志、通知和优雅停止。&quot;, &quot;en&quot;: &quot;Demonstrates handshake, scoped statistics, logs, notifications and graceful shutdown.&quot;},
+  &quot;author&quot;: {&quot;name&quot;: &quot;Ghost Proxifier contributors&quot;},
+  &quot;category&quot;: &quot;dev&quot;,
+  &quot;entry&quot;: &quot;main.py&quot;,
+  &quot;runtime&quot;: {&quot;kind&quot;: &quot;python&quot;, &quot;minVersion&quot;: &quot;3.9&quot;},
+  &quot;standalone&quot;: true,
+  &quot;ui&quot;: {&quot;embedded&quot;: false},
+  &quot;permissions&quot;: [&quot;ghost.stats.v1&quot;, &quot;ghost.ui.v1&quot;, &quot;ghost.log.v1&quot;]
 }</code></pre>
     </div>
     
@@ -5473,140 +5491,108 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                 <span class="copy-text">复制代码</span>
             </button>
         </div>
-        <pre><code id="code_33" class="language-python"><span class="tok-kw">import</span> json
-<span class="tok-kw">import</span> os
-<span class="tok-kw">import</span> sys
-<span class="tok-kw">import</span> threading
-<span class="tok-kw">import</span> time
-<span class="tok-kw">import</span> urllib.request
-<span class="tok-kw">import</span> urllib.error
+        <pre><code id="code_33" class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;Small hosted API example. The token stays in this process, never in logs.&quot;&quot;&quot;
 
-<span class="tok-kw">class</span> GhostPlugin:
-    <span class="tok-kw">def</span> <span class="tok-fn">__init__</span>(self):
-        self.running = <span class="tok-kw">True</span>
-        self.api_base = <span class="tok-kw">None</span>
-        self.token = <span class="tok-kw">None</span>
-        self.plugin_id = <span class="tok-kw">None</span>
-        self.data_dir = <span class="tok-kw">None</span>
-        self.stop_event_name = <span class="tok-kw">None</span>
+import ctypes
+from ctypes import wintypes
+import json
+import os
+import sys
+import threading
+import urllib.error
+import urllib.request
 
-    <span class="tok-kw">def</span> <span class="tok-fn">call_api</span>(self, path: str, method: str = <span class="tok-str">&quot;GET&quot;</span>, payload: dict = <span class="tok-kw">None</span>, timeout: int = <span class="tok-num">5</span>):
-        <span class="tok-str">&quot;&quot;&quot;
-        统一 API 请求封装
-        - 常规查询与配置接口 timeout 默认设为 5 秒
-        - 高危审批接口 (targets/launch, targets/borrow, upstream/create, tunnel/connect)
-          timeout 必须传入 35~40 秒以等待用户人工决策（审批超时上限 30 秒）
-        &quot;&quot;&quot;</span>
-        <span class="tok-kw">if</span> <span class="tok-kw">not</span> self.api_base <span class="tok-kw">or</span> <span class="tok-kw">not</span> self.token:
-            <span class="tok-kw">return</span> <span class="tok-kw">None</span>
-        url = <span class="tok-str">f&quot;{self.api_base}{path}&quot;</span>
-        headers = {
-            <span class="tok-str">&quot;Content-Type&quot;</span>: <span class="tok-str">&quot;application/json&quot;</span>,
-            <span class="tok-str">&quot;X-Ghost-Plugin-Token&quot;</span>: self.token
-        }
-        data = json.<span class="tok-fn">dumps</span>(payload).<span class="tok-fn">encode</span>(<span class="tok-str">&quot;utf-8&quot;</span>) <span class="tok-kw">if</span> payload <span class="tok-kw">is not None</span> <span class="tok-kw">else</span> <span class="tok-kw">None</span>
-        req = urllib.request.<span class="tok-fn">Request</span>(url, data=data, headers=headers, method=method)
-        <span class="tok-kw">try</span>:
-            <span class="tok-kw">with</span> urllib.request.<span class="tok-fn">urlopen</span>(req, timeout=timeout) <span class="tok-kw">as</span> resp:
-                raw = resp.<span class="tok-fn">read</span>().<span class="tok-fn">decode</span>(<span class="tok-str">&quot;utf-8&quot;</span>)
-                <span class="tok-kw">return</span> json.<span class="tok-fn">loads</span>(raw) <span class="tok-kw">if</span> raw <span class="tok-kw">else</span> {}
-        <span class="tok-kw">except</span> urllib.error.HTTPError <span class="tok-kw">as</span> e:
-            <span class="tok-kw">if</span> e.code == <span class="tok-num">429</span>:
-                time.<span class="tok-fn">sleep</span>(<span class="tok-num">2</span>)
-            <span class="tok-kw">elif</span> e.code <span class="tok-kw">in</span> (<span class="tok-num">401</span>, <span class="tok-num">403</span>):
-                self.running = <span class="tok-kw">False</span>
-            <span class="tok-kw">return</span> <span class="tok-kw">None</span>
-        <span class="tok-kw">except</span> Exception:
-            <span class="tok-kw">return</span> <span class="tok-kw">None</span>
 
-    <span class="tok-kw">def</span> <span class="tok-fn">log_to_ghost</span>(self, message: str, level: str = <span class="tok-str">&quot;info&quot;</span>):
-        <span class="tok-str">&quot;&quot;&quot;通过 API 向 Ghost 主日志写入审计记录&quot;&quot;&quot;</span>
-        self.<span class="tok-fn">call_api</span>(<span class="tok-str">&quot;/api/plugin/v1/log/ingest&quot;</span>, method=<span class="tok-str">&quot;POST&quot;</span>, payload={
-            <span class="tok-str">&quot;level&quot;</span>: level,
-            <span class="tok-str">&quot;message&quot;</span>: message
-        }, timeout=<span class="tok-num">5</span>)
+class GhostPlugin:
+    def __init__(self, handshake):
+        self.api_base = handshake[&quot;apiBase&quot;].rstrip(&quot;/&quot;)
+        self.token = handshake[&quot;token&quot;]
+        self.stop_name = handshake[&quot;stopEvent&quot;]
+        self.stopped = threading.Event()
+        # Local API traffic must not be sent to an HTTP_PROXY environment proxy.
+        self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-    <span class="tok-kw">def</span> <span class="tok-fn">show_toast</span>(self, title: str, message: str, level: str = <span class="tok-str">&quot;info&quot;</span>):
-        <span class="tok-str">&quot;&quot;&quot;向 Ghost 宿主界面发送纯文本 Toast 弹窗&quot;&quot;&quot;</span>
-        self.<span class="tok-fn">call_api</span>(<span class="tok-str">&quot;/api/plugin/v1/ui/toast&quot;</span>, method=<span class="tok-str">&quot;POST&quot;</span>, payload={
-            <span class="tok-str">&quot;title&quot;</span>: title,
-            <span class="tok-str">&quot;message&quot;</span>: message,
-            <span class="tok-str">&quot;level&quot;</span>: level
-        }, timeout=<span class="tok-num">5</span>)
+    def call_api(self, path, payload=None):
+        headers = {&quot;X-Ghost-Plugin-Token&quot;: self.token}
+        data = None
+        if payload is not None:
+            headers[&quot;Content-Type&quot;] = &quot;application/json&quot;
+            data = json.dumps(payload).encode(&quot;utf-8&quot;)
+        request = urllib.request.Request(self.api_base + path, data=data, headers=headers)
+        try:
+            with self.http.open(request, timeout=5) as response:
+                return json.loads(response.read().decode(&quot;utf-8&quot;))
+        except urllib.error.HTTPError as error:
+            if error.code in (401, 403):
+                self.stopped.set()
+            elif error.code == 429:
+                self.stopped.wait(2)
+        except (OSError, ValueError):
+            pass
+        return None
 
-    <span class="tok-kw">def</span> <span class="tok-fn">perform_health_check</span>(self):
-        <span class="tok-str">&quot;&quot;&quot;核心业务循环：周期性检查受管目标&quot;&quot;&quot;</span>
-        <span class="tok-kw">while</span> self.running:
-            res = self.<span class="tok-fn">call_api</span>(<span class="tok-str">&quot;/api/plugin/v1/stats/overview&quot;</span>, method=<span class="tok-str">&quot;GET&quot;</span>, timeout=<span class="tok-num">5</span>)
-            <span class="tok-kw">if</span> res <span class="tok-kw">and</span> res.<span class="tok-fn">get</span>(<span class="tok-str">&quot;status&quot;</span>) == <span class="tok-str">&quot;ok&quot;</span>:
-                groups = res.<span class="tok-fn">get</span>(<span class="tok-str">&quot;groups&quot;</span>, [])
-                self.<span class="tok-fn">log_to_ghost</span>(<span class="tok-str">f&quot;Active targets under inspection: {len(groups)}&quot;</span>)
+    def wait_for_stop(self):
+        kernel = ctypes.WinDLL(&quot;kernel32&quot;, use_last_error=True)
+        kernel.OpenEventW.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.LPCWSTR]
+        kernel.OpenEventW.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel.CloseHandle.restype = wintypes.BOOL
+        handle = kernel.OpenEventW(0x00100000, False, self.stop_name)
+        if not handle:
+            # Leave shutdown to the host&#x27;s bounded Job Object cleanup.
+            self.stopped.wait()
+            return
+        try:
+            while not self.stopped.is_set():
+                if kernel.WaitForSingleObject(handle, 250) == 0:
+                    self.stopped.set()
+        finally:
+            kernel.CloseHandle(handle)
 
-            <span class="tok-comment"># 每 10 秒巡检一次，支持快速退出</span>
-            <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">10</span>):
-                <span class="tok-kw">if</span> <span class="tok-kw">not</span> self.running:
-                    <span class="tok-kw">break</span>
-                time.<span class="tok-fn">sleep</span>(<span class="tok-num">1</span>)
+    def work(self):
+        self.call_api(&quot;/api/plugin/v1/ui/toast&quot;, {
+            &quot;title&quot;: &quot;Flow Guard&quot;, &quot;message&quot;: &quot;Plugin handshake and API connection succeeded.&quot;
+        })
+        while not self.stopped.is_set():
+            result = self.call_api(&quot;/api/plugin/v1/stats/overview&quot;)
+            if isinstance(result, dict) and isinstance(result.get(&quot;groups&quot;), list):
+                self.call_api(&quot;/api/plugin/v1/log/ingest&quot;, {
+                    &quot;level&quot;: &quot;info&quot;, &quot;message&quot;: &quot;Visible plugin-owned target groups: %d&quot; % len(result[&quot;groups&quot;])
+                })
+            self.stopped.wait(10)
 
-    <span class="tok-kw">def</span> <span class="tok-fn">listen_stop_signal</span>(self):
-        <span class="tok-str">&quot;&quot;&quot;监听 Windows 命名停止事件以实现优雅退出&quot;&quot;&quot;</span>
-        <span class="tok-kw">if</span> <span class="tok-kw">not</span> self.stop_event_name:
-            <span class="tok-kw">return</span>
-        <span class="tok-kw">try</span>:
-            <span class="tok-kw">import</span> ctypes
-            kernel32 = ctypes.<span class="tok-fn">WinDLL</span>(<span class="tok-str">&quot;kernel32&quot;</span>, use_last_error=<span class="tok-kw">True</span>)
-            <span class="tok-comment"># SYNCHRONIZE = 0x00100000</span>
-            event_handle = kernel32.<span class="tok-fn">OpenEventW</span>(<span class="tok-num">0x00100000</span>, <span class="tok-kw">False</span>, self.stop_event_name)
-            <span class="tok-kw">if</span> event_handle:
-                kernel32.<span class="tok-fn">WaitForSingleObject</span>(event_handle, <span class="tok-num">0xFFFFFFFF</span>)
-                self.running = <span class="tok-kw">False</span>
-                kernel32.<span class="tok-fn">CloseHandle</span>(event_handle)
-        <span class="tok-kw">except</span> Exception:
-            <span class="tok-kw">pass</span>
 
-    <span class="tok-kw">def</span> <span class="tok-fn">run_hosted</span>(self):
-        <span class="tok-comment"># 1. 严格从 stdin 读取宿主下发的第一行 JSON 握手数据</span>
-        raw_line = sys.stdin.buffer.<span class="tok-fn">readline</span>().<span class="tok-fn">decode</span>(<span class="tok-str">&quot;utf-8&quot;</span>).<span class="tok-fn">strip</span>()
-        <span class="tok-kw">if</span> <span class="tok-kw">not</span> raw_line:
-            sys.<span class="tok-fn">exit</span>(<span class="tok-num">1</span>)
+def main():
+    if &quot;GHOST_PLUGIN_ID&quot; not in os.environ:
+        print(&quot;Standalone example: install the .gpkg in Ghost to exercise its APIs.&quot;)
+        return 0
+    try:
+        handshake = json.loads(sys.stdin.buffer.readline().decode(&quot;utf-8&quot;))
+        valid = (isinstance(handshake, dict) and type(handshake.get(&quot;v&quot;)) is int
+                 and handshake[&quot;v&quot;] == 1
+                 and all(isinstance(handshake.get(key), str) and handshake[key]
+                         for key in (&quot;apiBase&quot;, &quot;token&quot;, &quot;stopEvent&quot;)))
+    except (ValueError, UnicodeError):
+        valid = False
+    receipt = {&quot;v&quot;: 1, &quot;ok&quot;: valid}
+    if not valid:
+        receipt[&quot;error&quot;] = &quot;invalid handshake&quot;
+    sys.stdout.buffer.write((json.dumps(receipt) + &quot;\n&quot;).encode(&quot;utf-8&quot;))
+    sys.stdout.buffer.flush()
+    if not valid:
+        return 1
+    plugin = GhostPlugin(handshake)
+    threading.Thread(target=plugin.wait_for_stop, daemon=True).start()
+    threading.Thread(target=plugin.work, daemon=True).start()
+    plugin.stopped.wait()
+    return 0
 
-        handshake = json.<span class="tok-fn">loads</span>(raw_line)
-        self.plugin_id = handshake.<span class="tok-fn">get</span>(<span class="tok-str">&quot;pluginId&quot;</span>)
-        self.token = handshake.<span class="tok-fn">get</span>(<span class="tok-str">&quot;token&quot;</span>)
-        self.api_base = handshake.<span class="tok-fn">get</span>(<span class="tok-str">&quot;apiBase&quot;</span>)
-        self.data_dir = handshake.<span class="tok-fn">get</span>(<span class="tok-str">&quot;dataDir&quot;</span>)
-        self.stop_event_name = handshake.<span class="tok-fn">get</span>(<span class="tok-str">&quot;stopEvent&quot;</span>)
 
-        <span class="tok-comment"># 2. 立即向 stdout 回写握手成功收据（必须立即 flush，防止宿主超时判定崩溃）</span>
-        <span class="tok-comment"># 注：若清单声明了 ui.embedded: true，回执中还必须携带 uiUrl: &quot;http://127.0.0.1:&lt;port&gt;/&quot;</span>
-        receipt = {<span class="tok-str">&quot;v&quot;</span>: <span class="tok-num">1</span>, <span class="tok-str">&quot;ok&quot;</span>: <span class="tok-kw">True</span>}
-        sys.stdout.buffer.<span class="tok-fn">write</span>((json.<span class="tok-fn">dumps</span>(receipt) + <span class="tok-str">&quot;\n&quot;</span>).<span class="tok-fn">encode</span>(<span class="tok-str">&quot;utf-8&quot;</span>))
-        sys.stdout.buffer.<span class="tok-fn">flush</span>()
-
-        <span class="tok-comment"># 握手完成，通知前端</span>
-        self.<span class="tok-fn">log_to_ghost</span>(<span class="tok-str">&quot;Plugin Flow Guard initialized.&quot;</span>)
-        self.<span class="tok-fn">show_toast</span>(<span class="tok-str">&quot;插件已启动&quot;</span>, <span class="tok-str">&quot;流量巡检卫士已进入常驻监控模式。&quot;</span>)
-
-        <span class="tok-comment"># 3. 启动停止信号监听线程与工作巡检线程</span>
-        stop_thread = threading.<span class="tok-fn">Thread</span>(target=self.listen_stop_signal, daemon=<span class="tok-kw">True</span>)
-        stop_thread.<span class="tok-fn">start</span>()
-
-        worker_thread = threading.<span class="tok-fn">Thread</span>(target=self.perform_health_check, daemon=<span class="tok-kw">True</span>)
-        worker_thread.<span class="tok-fn">start</span>()
-
-        <span class="tok-comment"># 4. 主线程保持等待直至停止信号触发</span>
-        <span class="tok-kw">while</span> self.running:
-            time.<span class="tok-fn">sleep</span>(<span class="tok-num">0.5</span>)
-
-        self.<span class="tok-fn">log_to_ghost</span>(<span class="tok-str">&quot;Plugin Flow Guard shutting down gracefully.&quot;</span>)
-
-<span class="tok-kw">if</span> __name__ == <span class="tok-str">&quot;__main__&quot;</span>:
-    <span class="tok-comment"># 根据环境变量判断是运行在 Ghost 宿主环境下还是独立单机运行</span>
-    <span class="tok-kw">if</span> <span class="tok-str">&quot;GHOST_PLUGIN_ID&quot;</span> <span class="tok-kw">in</span> os.environ:
-        app = <span class="tok-fn">GhostPlugin</span>()
-        app.<span class="tok-fn">run_hosted</span>()
-    <span class="tok-kw">else</span>:
-        <span class="tok-fn">print</span>(<span class="tok-str">&quot;[Standalone Mode] Ghost environment not detected. Running offline.&quot;</span>)</code></pre>
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main())</code></pre>
     </div>
     
         
@@ -5666,14 +5652,14 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
             <div class="bp-card">
                 <div class="bp-badge">准则 06</div>
                 <h4 class="bp-title">官方审核渠道：统一前往官方开发者 QQ 群</h4>
-                <p class="bp-desc">官方插件审核不设立任何第三方代理渠道，请统一前往 <strong>Ghost Proxifier 官方开发者 QQ 群（群号：945138408）</strong> 提交工单和 <code>.gpkg</code> 审核材料。官方技术团队将在群内协助进行沙箱运行测试与证书代签。</p>
+                <p class="bp-desc">官方插件审核不设立任何第三方代理渠道，请统一前往 <strong>Ghost Proxifier 官方开发者 QQ 群（群号：945138408）</strong> 提交工单和 <code>.gpkg</code> 审核材料。官方技术团队将在群内协助测试，并在审核后更新根签名注册表。</p>
             </div>
         </div>
         
             <div class="doc-pager">
         <button class="pager-btn pager-prev" onclick="switchSection('examples')">
             <span class="pager-sub">← 上一节</span>
-            <span class="pager-title">🚀 生产级实战案例</span>
+            <span class="pager-title">🚀 API 实战示例</span>
         </button>
         </div>
         </div>
@@ -5752,7 +5738,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
 
                 const allSections = document.querySelectorAll('.doc-section');
                 for (let sec of allSections) {
-                    const text = sec.innerText.toLowerCase();
+                    const text = sec.textContent.toLowerCase();
                     if (text.includes(val)) {
                         const sid = sec.id.replace('sec-', '');
                         switchSection(sid, true);
@@ -5774,10 +5760,10 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                     }, 100);
                 } else {
-                    switchSection('overview', false);
+                    switchSection('quickstart', false);
                 }
             } else {
-                switchSection('overview', false);
+                switchSection('quickstart', false);
             }
         });
 
