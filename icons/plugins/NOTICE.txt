@@ -4,6 +4,7 @@ Plugin artwork copied unchanged from the plugin source repositories:
 - port-forwarder.png: https://github.com/xieyos/ghost-plugin-port-forwarder
 - chrome-launcher.png: liliBestCoder/ghost-chrome-launcher
 - flow-stats.png: liliBestCoder/ghost-flow-stats
+- pat-all-in-one.png: liliBestCoder/ghost-pat-all-in-one (copied unchanged from https://store.ghostproxifier.com/v1/icons/pat-all-in-one.png)
 
 License for port-forwarder.png:
 
