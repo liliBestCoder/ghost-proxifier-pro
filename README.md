@@ -120,6 +120,20 @@
 - 为不遵循系统代理的命令行工具、开发工具和游戏客户端配置独立代理。
 - 为不同应用或账号分配不同代理节点，实现网络 IP 层面的隔离。
 
+## 赞助商
+
+<p align="center">
+  <a href="https://www.ipwo.net/?ref=githubproxifierpro" target="_blank">
+    <img src="sponsor-ipwo.jpg" width="880" alt="IPWO 全球住宅代理" />
+  </a>
+</p>
+
+**[IPWO](https://www.ipwo.net/?ref=githubproxifierpro)** 专注于全球住宅代理服务，拥有 **195+ 个地区的 9000 万+ 活跃住宅 IP 资源**，提供动态、静态及不限量住宅代理，支持 HTTP(S)、SOCKS5 协议和灵活的 IP 定位。
+
+结合 Ghost Proxifier Pro 的进程级代理管理能力，用户可以为不同应用配置合适的住宅代理资源，满足多应用网络连接与跨区域测试需求。
+
+> 🎁 **专属福利**：静态 IP 低至 **9.9 元/月/条**，动态 IP 支持**免费测试** ｜ 优惠码：`0205` ｜ [立即前往 IPWO 官网 →](https://www.ipwo.net/?ref=githubproxifierpro)
+
 ## 核心特性
 
 - **系统级安全服务与零明文凭据保护（v1.3.0+）**：独立 Windows 安全服务（Watchdog）统一加密存盘上游凭据并代发 `CONNECT` 握手，其他进程无法解密；目标密钥不落盘、不经环境变量，由注入器直注指定进程内存，全程零明文泄露。
