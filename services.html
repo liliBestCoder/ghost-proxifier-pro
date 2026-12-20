@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>定制开发与技术顾问 - Ghost Proxifier Pro 作者直连</title>
+    <meta name="description" content="Ghost Proxifier Pro 作者直连服务：承接 Windows 网络与代理工具定制、桌面端与底层程序开发、复杂网络与工程架构 1v1 技术顾问。">
+    <link rel="canonical" href="https://ghostproxifier.com/services.html">
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="定制开发与技术顾问 - Ghost Proxifier Pro 作者直连">
+    <meta property="og:description" content="专注网络工具定制、Windows 底层与桌面程序开发、1v1 技术顾问，作者本人直接沟通与交付。">
+    <meta property="og:url" content="https://ghostproxifier.com/services.html">
+    <meta property="og:image" content="https://ghostproxifier.com/hero.png">
+
+    <!-- PostHog Pageview & Conversion Tracking (Isolated surface: services_landing) -->
+    <script>
+        (function () {
+            "use strict";
+            var POSTHOG_ENDPOINT = "https://t.ghostproxifier.com/capture/";
+            var POSTHOG_TOKEN = "phc_nF89Du7x954MRygk3pGNsnJ3GUdTZGeTKXXdnmJmwi9M";
+            var STORAGE_KEY = "ghost_services_vid";
+            var SURFACE = "services_landing";
+
+            function getOrCreateVisitorId() {
+                var vid = "";
+                try { vid = window.localStorage.getItem(STORAGE_KEY) || ""; } catch (_) {}
+                if (!/^svc-[a-zA-Z0-9-]{8,}$/.test(vid)) {
+                    var rand = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+                        ? crypto.randomUUID()
+                        : (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) + "-" + Math.random().toString(36).slice(2, 10));
+                    vid = "svc-" + rand;
+                    try { window.localStorage.setItem(STORAGE_KEY, vid); } catch (_) {}
+                }
+                return vid;
+            }
+
+            function getLocalTimeInfo() {
+                var now = new Date();
+                var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+                var localTime = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate())
+                    + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+                var tz = "";
+                try {
+                    if (typeof Intl !== "undefined" && Intl.DateTimeFormat) {
+                        tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+                    }
+                } catch (_) {}
+                return { iso: now.toISOString(), localTime: localTime, tz: tz };
+            }
+
+            function parseQueryParams() {
+                var out = {};
+                try {
+                    var params = new URLSearchParams(window.location.search || "");
+                    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "from"].forEach(function (key) {
+                        var val = params.get(key);
+                        if (val) out[key] = val.slice(0, 128);
+                    });
+                } catch (_) {}
+                return out;
+            }
+
+            function parseReferringDomain(ref) {
+                if (!ref) return "";
+                try { return new URL(ref).hostname || ""; } catch (_) { return ""; }
+            }
+
+            var visitorId = getOrCreateVisitorId();
+            var utm = parseQueryParams();
+            var pageviewSent = false;
+
+            function capture(eventName, extraProps) {
+                try {
+                    var timeInfo = getLocalTimeInfo();
+                    var ref = document.referrer || "";
+                    var props = {
+                        surface: SURFACE,
+                        page: "services.html",
+                        version: "services.html",
+                        $current_url: window.location.href,
+                        $pathname: window.location.pathname || "/services.html",
+                        $host: window.location.host || "ghostproxifier.com",
+                        $referrer: ref,
+                        $referring_domain: parseReferringDomain(ref),
+                        $screen_width: window.screen ? window.screen.width : 0,
+                        $screen_height: window.screen ? window.screen.height : 0,
+                        client_event_time: timeInfo.iso,
+                        local_time: timeInfo.localTime,
+                        timezone: timeInfo.tz,
+                        // Prevent monitor_server.py (client DAU pipeline) from ever treating landing visits as client launches
+                        $ip: null,
+                        $geoip_disable: true
+                    };
+                    if (timeInfo.tz) props.$timezone = timeInfo.tz;
+                    Object.keys(utm).forEach(function (k) { props[k] = utm[k]; });
+                    if (extraProps && typeof extraProps === "object") {
+                        Object.keys(extraProps).forEach(function (k) { props[k] = extraProps[k]; });
+                    }
+
+                    var payload = JSON.stringify({
+                        token: POSTHOG_TOKEN,
+                        event: eventName,
+                        distinct_id: visitorId,
+                        properties: props
+                    });
+
+                    fetch(POSTHOG_ENDPOINT, {
+                        method: "POST",
+                        credentials: "omit",
+                        referrerPolicy: "no-referrer",
+                        keepalive: true,
+                        headers: { "Content-Type": "application/json" },
+                        body: payload
+                    }).catch(function () {});
+                } catch (_) {
+                    // Never break page interactions due to analytics.
+                }
+            }
+
+            function sendPageview() {
+                if (pageviewSent) return;
+                pageviewSent = true;
+                capture("$pageview", {
+                    entry_source: utm.utm_source || (document.referrer ? "referral" : "direct")
+                });
+            }
+
+            if (document.visibilityState === "prerender") {
+                document.addEventListener("visibilitychange", function () {
+                    if (document.visibilityState === "visible") sendPageview();
+                }, { once: true });
+            } else {
+                sendPageview();
+            }
+
+            window.ghostServicesStats = {
+                capture: capture
+            };
+        })();
+    </script>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #070a10;
+            --bg-elevated: #0d121d;
+            --panel: rgba(16, 22, 34, 0.84);
+            --panel-solid: #101622;
+            --line: rgba(255, 255, 255, 0.09);
+            --line-strong: rgba(89, 225, 221, 0.34);
+            --text: #eef4fc;
+            --muted: #98a8be;
+            --dim: #6f8098;
+            --accent: #59e1dd;
+            --accent-bright: #00f2ff;
+            --accent-blue: #58a6ff;
+            --accent-bg: rgba(89, 225, 221, 0.11);
+            --warn-bg: rgba(245, 158, 11, 0.08);
+            --warn-line: rgba(245, 158, 11, 0.35);
+            --warn-text: #fcd34d;
+            --ok: #3fb950;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 84px;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse 75% 45% at 15% 0%, rgba(0, 242, 255, 0.08), transparent 60%),
+                radial-gradient(ellipse 60% 40% at 88% 8%, rgba(88, 166, 255, 0.09), transparent 58%);
+            background-attachment: fixed;
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        a:hover {
+            color: #b5fffc;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Topbar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7, 10, 16, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            font-weight: 750;
+            font-size: 16px;
+            letter-spacing: -0.2px;
+        }
+
+        .brand img {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+        }
+
+        .brand-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            color: var(--accent);
+            background: var(--accent-bg);
+            border: 1px solid rgba(89, 225, 221, 0.28);
+            letter-spacing: 0.4px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            font-size: 14px;
+        }
+
+        .nav-right a.nav-link {
+            color: var(--muted);
+        }
+
+        .nav-right a.nav-link:hover {
+            color: var(--text);
+        }
+
+        .nav-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            background: var(--accent-bg);
+            border: 1px solid var(--line-strong);
+            color: var(--accent);
+            font-weight: 650;
+            font-size: 13px;
+        }
+
+        .nav-cta:hover {
+            background: var(--accent);
+            color: #061317;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 64px 0 44px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            color: var(--accent);
+            background: rgba(89, 225, 221, 0.08);
+            border: 1px solid rgba(89, 225, 221, 0.24);
+            margin-bottom: 20px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--ok);
+            box-shadow: 0 0 8px rgba(63, 185, 80, 0.8);
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 4.6vw, 48px);
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.8px;
+            max-width: 820px;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 .hl {
+            background: linear-gradient(120deg, #ffffff 10%, #59e1dd 55%, #58a6ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-lead {
+            font-size: 16.5px;
+            color: var(--muted);
+            max-width: 720px;
+            margin-bottom: 28px;
+            line-height: 1.75;
+        }
+
+        .hero-lead strong {
+            color: var(--text);
+            font-weight: 650;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 34px;
+        }
+
+        .wechat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 8px 8px 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(89, 225, 221, 0.14), rgba(88, 166, 255, 0.08));
+            border: 1px solid var(--line-strong);
+            box-shadow: 0 10px 30px rgba(0, 242, 255, 0.08);
+        }
+
+        .wechat-label {
+            font-size: 12px;
+            color: var(--muted);
+            display: block;
+            line-height: 1.2;
+        }
+
+        .wechat-id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-copy {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--accent);
+            color: #061418;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        .btn-copy:hover {
+            background: #9ef7f4;
+            transform: translateY(-1px);
+        }
+
+        .btn-copy.copied {
+            background: var(--ok);
+            color: #06170b;
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 13px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-ghost:hover {
+            border-color: rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+
+        /* Proof strip */
+        .proof-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .proof-item {
+            padding: 16px 18px;
+            border-radius: 13px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+        }
+
+        .proof-k {
+            font-size: 12px;
+            color: var(--dim);
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: 0.4px;
+        }
+
+        .proof-v {
+            font-size: 14.5px;
+            color: var(--text);
+            font-weight: 650;
+        }
+
+        /* Sections */
+        section {
+            padding: 46px 0;
+        }
+
+        .sec-head {
+            margin-bottom: 24px;
+        }
+
+        .sec-tag {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .sec-head h2 {
+            font-size: clamp(22px, 3vw, 29px);
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin-bottom: 8px;
+        }
+
+        .sec-head p {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 680px;
+        }
+
+        /* Service Cards */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            position: relative;
+            padding: 24px;
+            border-radius: var(--radius);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .card:hover {
+            border-color: var(--line-strong);
+            transform: translateY(-3px);
+        }
+
+        .card.featured {
+            border-color: rgba(89, 225, 221, 0.34);
+            background: linear-gradient(165deg, rgba(89, 225, 221, 0.08) 0%, rgba(16, 22, 34, 0.92) 55%);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-bg);
+            border: 1px solid rgba(89, 225, 221, 0.25);
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            color: var(--accent);
+            background: rgba(89, 225, 221, 0.12);
+            border: 1px solid rgba(89, 225, 221, 0.28);
+        }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 750;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .card-sub {
+            font-size: 13.5px;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        .check-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            font-size: 13.8px;
+            color: #d6e1f0;
+            margin-top: auto;
+        }
+
+        .check-list li {
+            position: relative;
+            padding-left: 18px;
+            line-height: 1.55;
+        }
+
+        .check-list li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        /* Pricing Tiers */
+        .price-card {
+            padding: 24px;
+            border-radius: var(--radius);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .price-card.featured {
+            border-color: rgba(89, 225, 221, 0.36);
+            background: linear-gradient(160deg, rgba(89, 225, 221, 0.09) 0%, rgba(16, 22, 34, 0.94) 60%);
+        }
+
+        .price-tier {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.4px;
+        }
+
+        .price-val {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .price-num {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 30px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        .price-unit {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .price-desc {
+            font-size: 13.5px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .price-meta {
+            padding-top: 12px;
+            margin-top: auto;
+            border-top: 1px solid var(--line);
+            font-size: 12.8px;
+            color: #c7d5e8;
+            line-height: 1.65;
+        }
+
+        .pricing-note {
+            margin-top: 16px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: rgba(88, 166, 255, 0.07);
+            border: 1px solid rgba(88, 166, 255, 0.22);
+            color: #c8dbf2;
+            font-size: 13.5px;
+        }
+
+        /* Portfolio */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .work-card {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 20px 22px;
+            border-radius: 14px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            color: var(--text);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .work-card:hover {
+            border-color: var(--line-strong);
+            transform: translateY(-2px);
+            color: var(--text);
+        }
+
+        .work-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .work-name {
+            font-size: 16px;
+            font-weight: 750;
+            color: #ffffff;
+        }
+
+        .work-stack {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11.5px;
+            color: var(--accent);
+            background: var(--accent-bg);
+            padding: 2px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .work-desc {
+            font-size: 13.5px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Process & Boundaries */
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .step-box {
+            padding: 18px;
+            border-radius: 13px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+        }
+
+        .step-num {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .step-box h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #ffffff;
+        }
+
+        .step-box p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .boundary-box {
+            padding: 18px 20px;
+            border-radius: 14px;
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-line);
+            font-size: 13.5px;
+            color: #e9d9b4;
+            line-height: 1.7;
+        }
+
+        .boundary-box strong {
+            color: var(--warn-text);
+        }
+
+        /* Contact CTA Box */
+        .contact-panel {
+            padding: 32px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(89, 225, 221, 0.11) 0%, rgba(16, 22, 34, 0.96) 55%, rgba(88, 166, 255, 0.1) 100%);
+            border: 1px solid var(--line-strong);
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .contact-left h2 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .contact-left p {
+            color: var(--muted);
+            font-size: 14.5px;
+            margin-bottom: 20px;
+        }
+
+        .contact-sub-links {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .template-card {
+            padding: 18px 20px;
+            border-radius: 14px;
+            background: rgba(7, 10, 16, 0.78);
+            border: 1px solid var(--line);
+        }
+
+        .template-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .template-head span {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .btn-mini {
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-mini:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .template-body {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.8px;
+            color: #cdd9ea;
+            line-height: 1.75;
+            white-space: pre-line;
+        }
+
+        footer {
+            margin-top: 24px;
+            padding: 28px 0 42px;
+            border-top: 1px solid var(--line);
+            font-size: 13px;
+            color: var(--dim);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        footer .foot-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        footer a {
+            color: var(--muted);
+        }
+
+        footer a:hover {
+            color: var(--accent);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translateX(-50%) translateY(16px);
+            padding: 10px 18px;
+            border-radius: 10px;
+            background: #12252a;
+            border: 1px solid var(--line-strong);
+            color: #d8fffe;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 900px) {
+            .grid-3,
+            .proof-strip,
+            .process-grid,
+            .contact-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar-inner {
+                padding: 12px 16px;
+            }
+
+            .nav-right a.nav-link {
+                display: none;
+            }
+
+            .hero {
+                padding: 40px 0 28px;
+            }
+
+            .wechat-pill {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .contact-panel {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="index_zh.html">
+                <img src="logo.png" alt="Ghost Proxifier Logo">
+                <span>Ghost Proxifier Pro</span>
+                <span class="brand-tag">作者直连</span>
+            </a>
+            <nav class="nav-right" aria-label="主导航">
+                <a class="nav-link" href="index_zh.html">官网首页</a>
+                <a class="nav-link" href="docs-quickstart.html">快速上手</a>
+                <a class="nav-link" href="docs-plugin-sdk.html">插件开发</a>
+                <a class="nav-link" href="https://github.com/liliBestCoder" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a class="nav-cta" href="#contact">微信咨询</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="eyebrow">
+                <span class="status-dot" aria-hidden="true"></span>
+                AUTHOR SERVICES · 承接定制与顾问
+            </div>
+            <h1>
+                网络工具定制、程序开发<br>
+                与 <span class="hl">1v1 底层技术顾问</span>
+            </h1>
+            <p class="hero-lead">
+                由 <strong>Ghost Proxifier Pro</strong> 作者本人直接对接，不做二手中介。如果你正在寻找靠谱的
+                <strong>Windows 底层 / 网络代理定制、独立工具开发，或复杂网络与工程架构排障</strong>，
+                可以直接加微信发需求，15 分钟内给出可行性判断与参考报价。
+            </p>
+
+            <div class="hero-actions">
+                <div class="wechat-pill">
+                    <div>
+                        <span class="wechat-label">作者微信号（备注：定制 / 顾问）</span>
+                        <span class="wechat-id" id="heroWechatId">Boss1871814749</span>
+                    </div>
+                    <button type="button" class="btn-copy" data-copy-wechat="hero">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>复制微信号</span>
+                    </button>
+                </div>
+                <a class="btn-ghost" href="#pricing">查看参考门槛 ↓</a>
+            </div>
+
+            <div class="proof-strip">
+                <div class="proof-item">
+                    <div class="proof-k">硬核实战作品</div>
+                    <div class="proof-v">Ghost Proxifier Pro / wifi2socks / Snagbox</div>
+                </div>
+                <div class="proof-item">
+                    <div class="proof-k">核心技术栈</div>
+                    <div class="proof-v">C++ / Windows Hook / NDIS / Go / Python / Web</div>
+                </div>
+                <div class="proof-item">
+                    <div class="proof-k">交付机制</div>
+                    <div class="proof-v">作者本人直连 · 明确范围 · 按里程碑验收</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services -->
+        <section id="services">
+            <div class="sec-head">
+                <div class="sec-tag">01 / CAPABILITIES</div>
+                <h2>核心承接方向</h2>
+                <p>聚焦真正有技术门槛的工程问题，用已验证的底层能力帮你省去反复踩坑的时间成本。</p>
+            </div>
+
+            <div class="grid-3">
+                <article class="card featured">
+                    <span class="card-badge">核心强项</span>
+                    <div class="card-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </div>
+                    <h3>网络与代理工具定制</h3>
+                    <p class="card-sub">面向企业内网、出海研发与多环境隔离场景的底层网络工具开发。</p>
+                    <ul class="check-list">
+                        <li>进程级透明代理、Winsock API Hook 与子进程树追踪</li>
+                        <li>软路由 / NDIS 驱动分流、私有隧道、内网穿透与网关开发</li>
+                        <li>多实例隔离（浏览器 / 客户端多开）、独立出口路由调度</li>
+                        <li>本机应用流量采集、协议抓包分析与 DNS 防泄漏方案</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <h3>程序开发与桌面工具</h3>
+                    <p class="card-sub">从想法到可运行安装包的一体化工程落地，代码整洁可维护。</p>
+                    <ul class="check-list">
+                        <li>Windows 高性能原生客户端（C++ / WebView2 / 系统服务）</li>
+                        <li>Ghost Proxifier 企业私有插件或专属功能扩展开发</li>
+                        <li>AI Agent / MCP 工具链集成、自动化工作流与采集监控看板</li>
+                        <li>全栈 Web 后台、轻量接口服务与打包/自动更新体系搭建</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <h3>1v1 技术顾问与排障</h3>
+                    <p class="card-sub">卡在疑难杂症或架构选型？直接对话底层作者，快速定位根因。</p>
+                    <ul class="check-list">
+                        <li>复杂网络环境排障（公司 VPN 冲突、多代理分流、UDP/DNS 异常）</li>
+                        <li>Windows 进程注入、Hook 兼容性、安全服务与崩溃问题诊断</li>
+                        <li>技术方案评审、架构设计与工具类产品从 0 到 1 落地指导</li>
+                        <li>团队技术咨询、关键模块代码走查与性能瓶颈优化</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- Pricing Thresholds -->
+        <section id="pricing">
+            <div class="sec-head">
+                <div class="sec-tag">02 / REFERENCE PRICING</div>
+                <h2>参考起步门槛</h2>
+                <p>价格透明能为双方省去无效沟通；前期提供免费 15 分钟需求可行性初评，确认能做且合适再报价立项。</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="price-card featured">
+                    <div class="price-tier">1v1 技术顾问 / 疑难排障 · 推荐先聊</div>
+                    <div class="price-val">
+                        <span class="price-num">¥199</span>
+                        <span class="price-unit">起 / 次</span>
+                    </div>
+                    <p class="price-desc">约 30 ~ 60 分钟 1v1 深度沟通或远程排查，直接定位根因并输出可落地的配置/代码方案。</p>
+                    <div class="price-meta">
+                        适合：网络冲突诊断、代理/Hook 踩坑排障、技术选型评审、项目落地思路把关。
+                    </div>
+                </div>
+
+                <div class="price-card">
+                    <div class="price-tier">轻量工具 / 插件 / 脚本定制</div>
+                    <div class="price-val">
+                        <span class="price-num">¥500</span>
+                        <span class="price-unit">起</span>
+                    </div>
+                    <p class="price-desc">需求明确、范围清晰的独立小工具、Ghost 专属插件、抓包/监控脚本或单点自动化功能定制。</p>
+                    <div class="price-meta">
+                        周期参考：通常 1 ~ 5 天交付，含基础使用说明与验收期问题修复。
+                    </div>
+                </div>
+
+                <div class="price-card">
+                    <div class="price-tier">深度网络工具 / 客户端定制</div>
+                    <div class="price-val">
+                        <span class="price-num">¥2,000</span>
+                        <span class="price-unit">起</span>
+                    </div>
+                    <p class="price-desc">涉及 C++ 底层拦截、代理引擎、桌面客户端或前后端完整模块定制开发，按工作量评估与分阶段交付。</p>
+                    <div class="price-meta">
+                        周期参考：按需求复杂度评估报价与排期，支持源码买断与后续维护。
+                    </div>
+                </div>
+            </div>
+
+            <div class="pricing-note">
+                <strong>说明：</strong>以上为起步参考门槛，最终报价取决于需求复杂度、交付周期以及是否包含完整源码与后续维护。若需求清晰、体量较小，也可直接微信发简述沟通。
+            </div>
+        </section>
+
+        <!-- Portfolio -->
+        <section id="works">
+            <div class="sec-head">
+                <div class="sec-tag">03 / TRACK RECORD</div>
+                <h2>过往代表作品</h2>
+                <p>正在使用的软件本身就是最好的能力证明，以下项目均由作者独立设计与核心研发。</p>
+            </div>
+
+            <div class="grid-2">
+                <a class="work-card" href="https://github.com/liliBestCoder/ghost-proxifier-pro" target="_blank" rel="noopener noreferrer" data-track-link="ghost-proxifier-pro">
+                    <div class="work-top">
+                        <span class="work-name">Ghost Proxifier Pro</span>
+                        <span class="work-stack">C++ / MinHook / WebView2</span>
+                    </div>
+                    <p class="work-desc">Windows 平台免驱动进程级透明代理引擎，支持子进程树自动关联、Lazy Handshake、TCP/UDP 转发、安全服务与完整插件微内核体系。</p>
+                </a>
+
+                <a class="work-card" href="https://github.com/liliBestCoder/wifi2socks" target="_blank" rel="noopener noreferrer" data-track-link="wifi2socks">
+                    <div class="work-top">
+                        <span class="work-name">wifi2socks</span>
+                        <span class="work-stack">C++ / NDIS / WinPkFilter</span>
+                    </div>
+                    <p class="work-desc">Windows 硬件级软路由与透明代理网关，基于 NDIS 驱动实现透明 TCP/UDP 劫持、HTTP CONNECT 隧道转发、GeoIP 分流与热点托管。</p>
+                </a>
+
+                <a class="work-card" href="https://github.com/liliBestCoder/snagbox" target="_blank" rel="noopener noreferrer" data-track-link="snagbox">
+                    <div class="work-top">
+                        <span class="work-name">Snagbox（茄盒）</span>
+                        <span class="work-stack">Python / mitmproxy / MCP</span>
+                    </div>
+                    <p class="work-desc">面向 AI Agent 的本机应用流量采集与分析工具，结合进程级代理、SQLite 持久化与只读 MCP 查询接口，高效分析目标应用网络行为。</p>
+                </a>
+
+                <a class="work-card" href="https://store.ghostproxifier.com/v1/?lang=zh" target="_blank" rel="noopener noreferrer" data-track-link="plugin-ecosystem">
+                    <div class="work-top">
+                        <span class="work-name">Ghost 插件生态矩阵</span>
+                        <span class="work-stack">C++17 / Python / 沙箱 SDK</span>
+                    </div>
+                    <p class="work-desc">涵盖 Chrome / ChatGPT 多开隔离器、SSH/FRP 隧道管理、开发者凭据保险箱（PAT All in One）与流量历史看板等系列工具。</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Process & Boundary -->
+        <section id="process">
+            <div class="sec-head">
+                <div class="sec-tag">04 / WORKFLOW &amp; BOUNDARY</div>
+                <h2>合作流程与承接边界</h2>
+            </div>
+
+            <div class="process-grid">
+                <div class="step-box">
+                    <div class="step-num">STEP 01</div>
+                    <h4>微信发需求</h4>
+                    <p>简要说明背景、目标效果、运行环境以及期望时间与预算区间。</p>
+                </div>
+                <div class="step-box">
+                    <div class="step-num">STEP 02</div>
+                    <h4>评估与报价</h4>
+                    <p>明确技术可行性、交付清单、排期与分阶段报价，达成一致后启动。</p>
+                </div>
+                <div class="step-box">
+                    <div class="step-num">STEP 03</div>
+                    <h4>阶段演示</h4>
+                    <p>关键节点输出可运行版本或录屏演示，及时对齐细节避免返工。</p>
+                </div>
+                <div class="step-box">
+                    <div class="step-num">STEP 04</div>
+                    <h4>验收交付</h4>
+                    <p>交付成品/源码与使用文档，并提供约定周期内的 Bug 修复支持。</p>
+                </div>
+            </div>
+
+            <div class="boundary-box">
+                <strong>合规承接声明：</strong>仅承接合法合规的企业办公网络工具、研发效率软件、个人工具定制与正常商业技术咨询；
+                <strong>不承接</strong>灰产、游戏外挂/破解、恶意注入/木马、违法爬虫、绕过企业安全审计或任何违反法律法规的需求，敬请谅解。
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact">
+            <div class="contact-panel">
+                <div class="contact-left">
+                    <h2>有明确需求？直接加微信聊</h2>
+                    <p>作者本人直接看消息，添加时烦请备注「定制」或「技术顾问」，附上右侧 3 行需求模板沟通效率最高。</p>
+
+                    <div class="wechat-pill">
+                        <div>
+                            <span class="wechat-label">微信（点击右侧一键复制）</span>
+                            <span class="wechat-id">Boss1871814749</span>
+                        </div>
+                        <button type="button" class="btn-copy" data-copy-wechat="footer">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span>复制微信号</span>
+                        </button>
+                    </div>
+
+                    <div class="contact-sub-links">
+                        <span>也可先加入官方 QQ 群 <strong style="color:#eef4fc;">945138408</strong> 了解产品与交流</span>
+                    </div>
+                </div>
+
+                <div class="template-card">
+                    <div class="template-head">
+                        <span>沟通模板（可选复制）</span>
+                        <button type="button" class="btn-mini" id="copyTemplateBtn">复制模板</button>
+                    </div>
+                    <div class="template-body" id="inquiryTemplate">1. 需求类型：网络工具定制 / 程序开发 / 技术顾问
+2. 目标与环境：希望解决什么问题（系统/场景）
+3. 周期与预算：期望交付时间与大致预算区间</div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div>© Ghost Proxifier Pro · 作者技术服务页</div>
+            <div class="foot-links">
+                <a href="index_zh.html">官网首页</a>
+                <a href="docs-quickstart.html">快速上手</a>
+                <a href="docs-plugin-sdk.html">插件开发文档</a>
+                <a href="https://github.com/liliBestCoder/ghost-proxifier-pro" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+        </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+            var WECHAT_ID = "Boss1871814749";
+            var toastEl = document.getElementById("toast");
+            var toastTimer = null;
+
+            function showToast(msg) {
+                if (!toastEl) return;
+                toastEl.textContent = msg;
+                toastEl.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toastEl.classList.remove("show");
+                }, 2400);
+            }
+
+            function copyText(text, onSuccess) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                    navigator.clipboard.writeText(text).then(onSuccess).catch(function () {
+                        fallbackCopy(text, onSuccess);
+                    });
+                } else {
+                    fallbackCopy(text, onSuccess);
+                }
+            }
+
+            function fallbackCopy(text, onSuccess) {
+                try {
+                    var ta = document.createElement("textarea");
+                    ta.value = text;
+                    ta.setAttribute("readonly", "");
+                    ta.style.position = "fixed";
+                    ta.style.opacity = "0";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(ta);
+                    onSuccess();
+                } catch (_) {
+                    showToast("请手动复制：" + text);
+                }
+            }
+
+            document.querySelectorAll("[data-copy-wechat]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var loc = btn.getAttribute("data-copy-wechat") || "unknown";
+                    copyText(WECHAT_ID, function () {
+                        var label = btn.querySelector("span");
+                        var orig = label ? label.textContent : "复制微信号";
+                        btn.classList.add("copied");
+                        if (label) label.textContent = "已复制";
+                        showToast("已复制微信号 " + WECHAT_ID + "，请打开微信添加");
+                        setTimeout(function () {
+                            btn.classList.remove("copied");
+                            if (label) label.textContent = orig;
+                        }, 2000);
+                    });
+                    if (window.ghostServicesStats) {
+                        window.ghostServicesStats.capture("services_wechat_copy", { location: loc });
+                    }
+                });
+            });
+
+            var tplBtn = document.getElementById("copyTemplateBtn");
+            var tplEl = document.getElementById("inquiryTemplate");
+            if (tplBtn && tplEl) {
+                tplBtn.addEventListener("click", function () {
+                    copyText(tplEl.textContent.trim(), function () {
+                        tplBtn.textContent = "已复制";
+                        showToast("已复制沟通模板，可直接粘贴发微信");
+                        setTimeout(function () { tplBtn.textContent = "复制模板"; }, 2000);
+                    });
+                    if (window.ghostServicesStats) {
+                        window.ghostServicesStats.capture("services_template_copy", {});
+                    }
+                });
+            }
+
+            document.querySelectorAll("[data-track-link]").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    if (window.ghostServicesStats) {
+                        window.ghostServicesStats.capture("services_link_click", {
+                            target: link.getAttribute("data-track-link") || "",
+                            href: link.href || ""
+                        });
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
