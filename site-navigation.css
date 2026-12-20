@@ -1,5 +1,6 @@
 .getting-started { margin:14px 0 4px; color:var(--text-dim); font-size:.9rem; }
-.getting-started a { color:var(--primary); text-underline-offset:4px; }
+.getting-started a, .free-tier-info a { color:var(--primary); text-underline-offset:4px; }
+.free-tier-info p + p { margin-top:12px; }
 .navbar .nav-links a { white-space:nowrap; }
 @media(min-width:1101px) { .navbar .nav-links { gap:20px; font-size:.9rem; } }
 @media(max-width:1100px) {
