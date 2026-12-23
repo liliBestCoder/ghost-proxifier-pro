@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>插件开发文档 - Ghost Proxifier Pro 官方开发者中心</title>
-    <meta name="description" content="Ghost Proxifier 插件开发文档：微内核两层沙箱体系、Token stdin 握手机制、Target 借用租约、只写凭据保险箱（secretEnv）、插件 API 接口速查表、安全约束规范与 Python 实战案例。">
+    <meta name="description" content="Ghost Proxifier 插件开发文档：微内核两层沙箱体系、Token stdin 握手机制、Target 借用租约、只写凭据保险箱（secretEnv）、命令守卫（commandGuard）、插件 API 接口速查表、安全约束规范与 Python 实战案例。">
     <link rel="canonical" href="https://ghostproxifier.com/docs-plugin-sdk.html">
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -728,7 +728,7 @@ pre code { font-family: 'Fira Code', Consolas, monospace; font-size: 0.85rem; li
         <aside class="docs-sidebar" id="docsSidebar">
             <div class="sidebar-header-box">
                 <span class="sidebar-header-label">SDK 规范版本</span>
-                <span class="sidebar-header-val">Ghost Proxifier v1.2.2 ~ v1.3.0+</span>
+                <span class="sidebar-header-val">Ghost Proxifier v1.2.2 ~ v1.3.1+</span>
             </div>
 
             <div class="sidebar-menu-title">文档章节目录</div>
@@ -823,7 +823,7 @@ python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --m
             <ol class="doc-list"><li>在客户端 <strong>设置 → 插件设置</strong> 开启插件开发者模式。</li><li>到 <strong>插件中心 → 已安装插件 → 从本地安装</strong>，选择 <code>dist/io.github.yourname.my-plugin-0.1.0.gpkg</code>。</li><li>启用后卡片显示运行中即表示握手成功；停用后应正常停止。这个模板不会弹出新窗口。</li></ol>
             <h2 class="sub-heading">3. 加入 API 能力，再准备发布</h2>
             <p class="doc-p"><a href="https://github.com/liliBestCoder/ghost-plugin-sdk/tree/main/examples/flow-guard">Flow Guard 示例</a>演示通知、日志、统计和停止事件。完整的签名、Release 与审核步骤见 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk/blob/main/docs/plugin-sdk/publish-walkthrough.md">公开发布走查</a>。上架统一通过开发者 QQ 群 945138408；GitHub issue 用于问题反馈。</p>
-            <div class="callout-card callout-security"><div class="callout-body"><p><strong>版本规则：</strong>标准 v1 权限组需要 1.2.2+；<code>ghost.target.borrow.v1</code> 与 <code>ghost.secret_env.v1</code> 需要 1.3.0+。请同时更新 SDK 并设置正确的 <code>--min-app-version</code>，仅提高版本号不会修复旧工具不识别权限的问题。</p><p><strong>许可：</strong>公开 SDK 工具和模板采用 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk/blob/main/LICENSE">MIT</a>；开发文档采用 <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>，署名 Ghost Proxifier contributors。客户端许可独立。</p></div></div>
+            <div class="callout-card callout-security"><div class="callout-body"><p><strong>版本规则：</strong>标准 v1 权限组需要 1.2.2+；<code>ghost.target.borrow.v1</code> 与 <code>ghost.secret_env.v1</code> 需要 1.3.0+。依赖 <a href="#spec-secret-command-guard" class="doc-link">commandGuard 命令守卫（v1.3.1+）</a> 的插件请使用 <code>--min-app-version 1.3.1</code>。请同时更新 SDK 并设置正确的 <code>--min-app-version</code>，仅提高版本号不会修复旧工具不识别权限的问题。</p><p><strong>许可：</strong>公开 SDK 工具和模板采用 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk/blob/main/LICENSE">MIT</a>；开发文档采用 <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>，署名 Ghost Proxifier contributors。客户端许可独立。</p></div></div>
             <div class="doc-pager"><button class="pager-btn pager-next" onclick="switchSection('overview')"><span class="pager-sub">下一节 →</span><span class="pager-title">运行体系与架构</span></button></div>
         </div>
     </section>
@@ -1023,7 +1023,7 @@ python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --m
                     <tr>
                         <td><strong>最低版本要求</strong></td>
                         <td>随主程序发行</td>
-                        <td>基础 v1 权限组需 <strong>&gt;= 1.2.2</strong>；使用 Target 借用（<code>ghost.target.borrow.v1</code>）或凭据保险箱（<code>ghost.secret_env.v1</code>）需 <strong>&gt;= 1.3.0</strong></td>
+                        <td>基础 v1 权限组需 <strong>&gt;= 1.2.2</strong>；使用 Target 借用（<code>ghost.target.borrow.v1</code>）或凭据保险箱（<code>ghost.secret_env.v1</code>）需 <strong>&gt;= 1.3.0</strong>。使用 <code>secretEnv[].commandGuard</code> 需 <strong>&gt;= 1.3.1</strong></td>
                     </tr>
                 </tbody>
             </table>
@@ -1211,7 +1211,7 @@ python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --m
                 <ol class="callout-list">
                     <li><strong>受控命令范围</strong>：针对 <code>plugin.target.launch</code>（启动自有或借用目标）、<code>plugin.target.borrow</code>（申请借用宿主目标）、<code>plugin.upstream.create</code>（新建节点）、<code>plugin.tunnel.connect</code>（发起代理隧道）四类高敏感动作，即使清单已声明权限，触发时仍会弹出原生确认弹窗让用户核对执行快照与插件来源徽章（<code>builtin</code> / <code>registry</code> / <code>local</code>）。其中 <strong><code>target.borrow</code> 每次均需用户手动选定目标，绝不记住或自动放行</strong>。</li>
                     <li><strong>30 秒等待超时与返回错误码</strong>：系统等待用户人工决策的上限为 <strong>30 秒 (<code>kApprovalTimeoutSec = 30</code>)</strong>。用户点击拒绝返回 <code>user_denied</code>；超时未操作自动撤销并返回 <code>approval_timeout</code>；并发发起审批返回 <code>rate_limited</code>（每插件同一时刻仅允许 <strong>1 个在途审批请求</strong>，<code>kMaxPluginApprovals = 1</code>）。</li>
-                    <li><strong>精确启动指纹与宿主双侧共享信任 (TrustKey)</strong>：启动审批的“记住此决定”绑定完整启动配置哈希（<code>target.launch:v2:&lt;sha256&gt;</code>，覆盖 <code>path</code>、<code>args</code>、展开冻结后的 <code>env</code>、<code>proxyNodeId</code>、<code>dnsMode</code>、节点信息以及 <code>secretEnv</code> 的 <code>key / allowedExe / exeSha256 / secretId</code> 元数据），<strong>任意字段或目标程序 SHA-256 变更即立刻失效重审</strong>。非内置插件创建的 Target 无论由插件调用 <code>launch</code> 还是由用户从宿主卡片/卡片组/系统托盘/升级重拉入口启动，均执行同一套门禁并共享信任键（非交互入口遇到未记住的目标时跳过或唤起主界面确认，绝不静默拉起）。</li>
+                    <li><strong>精确启动指纹与宿主双侧共享信任 (TrustKey)</strong>：启动审批的“记住此决定”绑定完整启动配置哈希（<code>target.launch:v2:&lt;sha256&gt;</code>，覆盖 <code>path</code>、<code>args</code>、展开冻结后的 <code>env</code>、<code>proxyNodeId</code>、<code>dnsMode</code>、节点信息以及 <code>secretEnv</code> 的 <code>key / allowedExe / exeSha256 / secretId</code> 元数据及命令守卫摘要与哈希），<strong>任意字段或目标程序 SHA-256 变更即立刻失效重审</strong>。非内置插件创建的 Target 无论由插件调用 <code>launch</code> 还是由用户从宿主卡片/卡片组/系统托盘/升级重拉入口启动，均执行同一套门禁并共享信任键（非交互入口遇到未记住的目标时跳过或唤起主界面确认，绝不静默拉起）。</li>
                     <li><strong>审批详情仅限宿主会话</strong>：<code>PluginApproval</code> 事件的 <code>summary</code>、<code>details</code> 及借用详情仅向宿主 UI 会话投递，绝不进入插件 SSE 事件流，防止其他插件窥探启动环境或目标路径。</li>
                     <li><strong>客户端超时配置黄金法则</strong>：<strong style="color: #fbbf24;">插件调用 <code>targets/launch</code>、<code>targets/borrow</code>、<code>upstream/create</code>、<code>tunnel/connect</code> 时，HTTP 客户端 Timeout 必须设置为 35~40 秒以上！</strong> 若误用常规 5 秒超时，将在用户确认前提前断开。</li>
                 </ol>
@@ -1386,6 +1386,7 @@ python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --m
             <a href="#cat-target-api-目标进程管理" class="api-pill-btn">Target API (6)</a>
             <a href="#cat-target-borrowing-目标借用租约" class="api-pill-btn" style="border-color: rgba(168, 85, 247, 0.4); color: #c084fc;">Target 借用 (2 · v1.3.0+)</a>
             <a href="#cat-secret-vault-凭据保险箱" class="api-pill-btn" style="border-color: rgba(16, 185, 129, 0.45); color: #34d399;">Secret Vault (3 · v1.3.0+)</a>
+            <a href="#spec-secret-command-guard" class="api-pill-btn">命令守卫 (v1.3.1+)</a>
             <a href="#cat-upstream-api-上游节点管理" class="api-pill-btn">Upstream API (3)</a>
             <a href="#cat-egress-api-代理出网隧道" class="api-pill-btn">Egress API (1)</a>
             <a href="#cat-ui-log-stats-交互与监控-api" class="api-pill-btn">UI / Log / Stats API (4)</a>
@@ -1510,7 +1511,7 @@ python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --m
                 <td><span class="param-type">array&lt;object&gt;</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td><code>[]</code></td>
-                <td><strong>v1.3.0+（需同时拥有 <code>ghost.secret_env.v1</code>）</strong>：绑定只写保险箱凭据的数组（最多 32 项）。每项为 <code>{"key","secretId","exePath"?}</code>，创建时不支持删除项；<code>exePath</code> 省略时默认绑定目标自身可执行文件的 SHA-256。详见 <a href="#cat-secret-vault-凭据保险箱" class="doc-link" style="color: #34d399;">Secret Vault API ↓</a></td>
+                <td><strong>v1.3.0+（需同时拥有 <code>ghost.secret_env.v1</code>）</strong>：绑定只写保险箱凭据的数组（最多 32 项）。每项为 <code>{"key","secretId","exePath"?,"commandGuard"?}</code>（可选 <a href="#spec-secret-command-guard" class="doc-link">commandGuard 命令守卫（v1.3.1+）</a>），创建时不支持删除项；<code>exePath</code> 省略时默认绑定目标自身可执行文件的 SHA-256。详见 <a href="#cat-secret-vault-凭据保险箱" class="doc-link" style="color: #34d399;">Secret Vault API ↓</a></td>
             </tr>
             </tbody>
             </table>
@@ -1799,7 +1800,7 @@ python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --m
                 <td><span class="param-type">array&lt;object&gt;</span></td>
                 <td><span class="req-no">选填</span></td>
                 <td>-</td>
-                <td><strong>v1.3.0+（需 <code>ghost.secret_env.v1</code>）</strong>：增量绑定或移除保险箱凭据（最多 32 项）。绑定项：<code>{"key","secretId","exePath"?}</code>；移除项：<code>{"key","remove":true}</code> 或 <code>{"key","secretId":null}</code>（可选加 <code>allowedExe</code> 或 <code>exePath</code> 限定删除范围）</td>
+                <td><strong>v1.3.0+（需 <code>ghost.secret_env.v1</code>）</strong>：增量绑定或移除保险箱凭据（最多 32 项）。绑定项：<code>{"key","secretId","exePath"?,"commandGuard"?}</code>（可选 <a href="#spec-secret-command-guard" class="doc-link">commandGuard 命令守卫（v1.3.1+）</a>）；移除项：<code>{"key","remove":true}</code> 或 <code>{"key","secretId":null}</code>（可选加 <code>allowedExe</code> 或 <code>exePath</code> 限定删除范围）</td>
             </tr>
             </tbody>
             </table>
@@ -3465,7 +3466,7 @@ python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --m
             </tr>
             <tr>
                 <td><strong>移除项格式 (Update 专用)</strong></td>
-                <td><code>{"key": "GH_TOKEN", "remove": true}</code> 或 <code>{"key": "GH_TOKEN", "secretId": null}</code>，可选附加 <code>allowedExe</code>（如 <code>"git.exe"</code>）或 <code>exePath</code>（二选一不可混传）仅删对应可执行文件的绑定；外部插件只能删除本插件 <code>owner</code> 的条目。</td>
+                <td><code>{"key": "GH_TOKEN", "remove": true}</code> 或 <code>{"key": "GH_TOKEN", "secretId": null}</code>，可选附加 <code>allowedExe</code>（如 <code>"git.exe"</code>）或 <code>exePath</code>（二选一不可混传）仅删对应可执行文件的绑定。移除项不得携带 <code>commandGuard</code>（包括 <code>null</code>），否则返回 <code>invalid_secret_env</code>；外部插件只能删除本插件 <code>owner</code> 的条目。</td>
             </tr>
             <tr>
                 <td><strong>可执行文件校验</strong></td>
@@ -3473,11 +3474,51 @@ python ghost-plugin-sdk/tools/plugin/gpkg.py pack --src my-plugin --out dist --m
             </tr>
             <tr>
                 <td><strong>配额与审批复用</strong></td>
-                <td>单次补丁与单 Target 上限均为 <strong>32 项</strong>；单请求累计哈希读取预算 <strong>512 MiB</strong>（超限返回 <code>exe_hash_budget_exceeded</code>）；单 exe 密文总长上限 <strong>48,000 字节</strong>（超限返回 <code>secret_env_too_large</code>）。重复提交完全相同的 <code>(owner, secretId, key, exeSha256)</code> 会直接复用原密文，不会使已记住的启动审批失效。</td>
+                <td>单次补丁与单 Target 上限均为 <strong>32 项</strong>；单请求累计哈希读取预算 <strong>512 MiB</strong>（超限返回 <code>exe_hash_budget_exceeded</code>）；单 exe 密文总长上限 <strong>48,000 字节</strong>（超限返回 <code>secret_env_too_large</code>）。重复提交相同的 <code>(owner, secretId, key, exeSha256)</code> 可复用原密文。改变或清除命令守卫会改变启动审批指纹，原有授权不再匹配。</td>
             </tr>
             </tbody>
             </table>
         </div>
+
+            <h4 id="spec-secret-command-guard" style="scroll-margin-top: 90px;">按命令限制凭据使用 · <code>secretEnv[].commandGuard</code> <span class="doc-badge badge-cyan">v1.3.1+</span></h4>
+            <p class="api-desc">在 <code>targets/create</code> 或 <code>targets/update</code> 的单条绑定中设置守卫。自有目标使用 <code>targetId</code> 更新，借用目标使用 <code>leaseId</code> 并额外申请 <code>ghost.target.borrow.v1</code>。安全服务先核对可执行文件，再按规则决定是否交付凭据。请勿将密钥写入规则、参数或日志。</p>
+            <div class="api-note-box">
+                <span class="note-icon">⚠️</span>
+                <div class="note-text"><strong>更新绑定时请完整保留规则。</strong>重新提交同一条绑定时，省略 <code>commandGuard</code> 或设为 <code>null</code> 会清除该守卫。只更新其他字段时，无需重传 <code>secretEnv</code>。解绑、归还或收回租约、卸载插件时，相应守卫随绑定清理。</div>
+            </div>
+            <div class="table-wrapper">
+                <table class="doc-table api-param-table">
+                    <thead><tr><th>字段</th><th>用法与限制</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>v</code> / <code>mode</code></td><td>版本填整数 <code>1</code>。<code>allowlist</code> 要求非空 <code>allowRules</code>，未命中按 <code>onMismatch</code> 处理，默认 <code>skip_secret</code>。<code>denylist</code> 至少配置一条拒绝规则、父进程限制或环境变量限制，不接受 <code>allowRules</code> 或 <code>onMismatch</code>。</td></tr>
+                        <tr><td><code>rules</code> / <code>allowRules</code></td><td>各最多 16 条。<code>rules</code> 可在两种模式下使用，命中时执行对应 <code>action</code>。允许规则不填动作。<code>argvPrefix</code> 从程序名后的首个参数开始匹配前缀，允许继续带参数。<code>argvPrefix</code>、<code>positionals</code>、<code>anyFlags</code>、<code>anyTokens</code> 每组最多 16 项，每项最多 256 字节。</td></tr>
+                        <tr><td><code>allowedParents</code> / <code>denyEnvKeys</code></td><td>最多列出 8 个直接父进程文件名和 32 个环境变量名。父进程不匹配时按 <code>onParentMismatch</code> 处理，默认终止。检测到指定变量且值非空时按 <code>onDenyEnv</code> 处理，默认扣留该项凭据。</td></tr>
+                        <tr><td>动作</td><td><code>skip_secret</code> 仅扣留该项凭据，程序继续运行。<code>empty_stdout</code> 在进入主函数前以 0 退出，标准输出为空。<code>terminate</code> 按指定退出码终止。后两种动作均不发放任何凭据。多个限制同时命中时采用最严格的动作。</td></tr>
+                        <tr><td>错误与配额</td><td>结构、匹配条件、动作或条目数不合法返回 <code>invalid_command_guard</code>。单条守卫规范化后的 JSON 超过 16 KiB 返回 <code>command_guard_too_large</code>。需要检查命令行时，超过 32,767 个 UTF-16 代码单元或 512 个参数会触发限制。</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="example-label">示例 · 仅当目标 Python 以 <code>-m twine upload</code> 开头的参数运行时提供凭据。请替换目标 ID 和保险箱返回的 secretId。</div>
+            <div class="code-block-container" id="code_guard_wrap">
+                <div class="code-header">
+                    <span class="code-lang-tag">POST /api/plugin/v1/targets/update</span>
+                    <button class="copy-btn" onclick="copyCode(this, 'code_guard')" title="复制代码"><span class="copy-text">复制代码</span></button>
+                </div>
+                <pre><code id="code_guard" class="language-json">{
+  "targetId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "secretEnv": [{
+    "key": "TWINE_PASSWORD",
+    "secretId": "sec_9f3a82c1d4b70e5a21f849c36e0b712a",
+    "commandGuard": {
+      "v": 1,
+      "mode": "allowlist",
+      "onMismatch": "skip_secret",
+      "denyEnvKeys": ["PYTHONPATH", "PYTHONINSPECT", "PYTHONSTARTUP"],
+      "allowRules": [{"id": "allow-twine-upload", "argvPrefix": ["-m", "twine", "upload"]}]
+    }
+  }]
+}</code></pre>
+            </div>
 
             <div class="api-examples-grid">
             <div class="api-example-col">
@@ -5286,7 +5327,7 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
                 <div class="step-info">
                     <div class="step-title">使用 ghost-plugin-sdk 本地打包</div>
                     <div class="step-desc">
-                        克隆 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk" target="_blank" class="doc-link">ghost-plugin-sdk</a> 后，使用其中的 <code>tools/plugin/gpkg.py</code> 打包源码（注意：<code>--out</code> 必须指向源码目录之外；基础 v1 权限组需指定 <code>--min-app-version 1.2.2</code> 或更高，<strong>若声明了 <code>ghost.target.borrow.v1</code> 或 <code>ghost.secret_env.v1</code> 则必须指定 <code>--min-app-version 1.3.0</code> 或更高</strong>，否则打包会直接报错 <code>min_app_version_too_low</code>）：
+                        克隆 <a href="https://github.com/liliBestCoder/ghost-plugin-sdk" target="_blank" class="doc-link">ghost-plugin-sdk</a> 后，使用其中的 <code>tools/plugin/gpkg.py</code> 打包源码（注意：<code>--out</code> 必须指向源码目录之外；基础 v1 权限组需指定 <code>--min-app-version 1.2.2</code> 或更高，<strong>若声明了 <code>ghost.target.borrow.v1</code> 或 <code>ghost.secret_env.v1</code> 则必须指定 <code>--min-app-version 1.3.0</code> 或更高</strong>，否则打包会直接报错 <code>min_app_version_too_low</code>。若插件依赖命令守卫，请显式指定 <code>--min-app-version 1.3.1</code>）：
                         
     <div class="code-block-container" id="code_31_wrap">
         <div class="code-header">
@@ -5305,7 +5346,10 @@ data: {<span class="tok-key">&quot;nodeId&quot;</span>:<span class="tok-str">&qu
 <span class="tok-kw">python</span> path/to/ghost-plugin-sdk/tools/plugin/gpkg.py pack <span class="tok-flag">--src</span> . <span class="tok-flag">--out</span> ../dist <span class="tok-flag">--min-app-version</span> 1.2.2
 
 <span class="tok-comment"># 若 manifest.json 声明了 ghost.target.borrow.v1（目标借用）或 ghost.secret_env.v1（只写凭据保险箱）：</span>
-<span class="tok-kw">python</span> path/to/ghost-plugin-sdk/tools/plugin/gpkg.py pack <span class="tok-flag">--src</span> . <span class="tok-flag">--out</span> ../dist <span class="tok-flag">--min-app-version</span> 1.3.0</code></pre>
+<span class="tok-kw">python</span> path/to/ghost-plugin-sdk/tools/plugin/gpkg.py pack <span class="tok-flag">--src</span> . <span class="tok-flag">--out</span> ../dist <span class="tok-flag">--min-app-version</span> 1.3.0
+
+<span class="tok-comment"># 若依赖 secretEnv[].commandGuard 命令守卫：</span>
+<span class="tok-kw">python</span> path/to/ghost-plugin-sdk/tools/plugin/gpkg.py pack <span class="tok-flag">--src</span> . <span class="tok-flag">--out</span> ../dist <span class="tok-flag">--min-app-version</span> 1.3.1</code></pre>
     </div>
     
                     </div>
@@ -5647,7 +5691,7 @@ if __name__ == &quot;__main__&quot;:
             <div class="bp-card">
                 <div class="bp-badge">准则 05</div>
                 <h4 class="bp-title">版本号规范与 minAppVersion</h4>
-                <p class="bp-desc">提交官方审核前，务必在 <code>manifest.json</code> 中递增语义化版本号。基础 v1 权限组须确保 <code>--min-app-version &gt;= 1.2.2</code>；声明 <code>ghost.target.borrow.v1</code> 或 <code>ghost.secret_env.v1</code> 时必须指定 <strong><code>--min-app-version &gt;= 1.3.0</code></strong>。</p>
+                <p class="bp-desc">提交官方审核前，务必在 <code>manifest.json</code> 中递增语义化版本号。基础 v1 权限组须确保 <code>--min-app-version &gt;= 1.2.2</code>；声明 <code>ghost.target.borrow.v1</code> 或 <code>ghost.secret_env.v1</code> 时必须指定 <strong><code>--min-app-version &gt;= 1.3.0</code></strong>。若依赖 <code>commandGuard</code>，请将最低版本设为 <strong>1.3.1</strong>。</p>
             </div>
 
             <div class="bp-card">
