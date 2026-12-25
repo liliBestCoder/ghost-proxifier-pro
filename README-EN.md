@@ -111,6 +111,11 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
   </tr></tbody>
   <tbody><tr>
     <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-pat-all-in-one" target="_blank"><img src="icons/plugins/pat-all-in-one.png" width="44" height="44" alt="PAT All in One" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-pat-all-in-one" target="_blank">PAT All in One</a></b> &nbsp;<code>Paid</code><br>
+      <sub>Manage Git and SSH credentials with per-process access and local MCP support. Free 7-day trial.</sub>
+    </td>
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank"><img src="icons/plugins/events-viewer.svg" width="44" height="44" alt="Events Viewer" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank">Events Viewer</a></b> &nbsp;<code>Template</code><br>
       <sub>Streams live control-plane SSE events in an embedded panel; starter Python template.</sub>
@@ -119,11 +124,6 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
       <a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank"><img src="icons/plugins/showcase.svg" width="44" height="44" alt="Plugin Showcase" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank">Plugin Showcase</a></b> &nbsp;<code>Reference</code><br>
       <sub>Official reference plugin exercising every v1 capability and permission boundary.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <a href="https://store.ghostproxifier.com/v1/?lang=en" target="_blank"><img src="icons/plugins/store.svg" width="44" height="44" alt="Plugin Store" /></a><br>
-      <b><a href="https://store.ghostproxifier.com/v1/?lang=en" target="_blank">Plugin Store ↗</a></b><br>
-      <sub>Browse more official and community plugins. Install them from the Plugins tab in Ghost.</sub>
     </td>
   </tr></tbody>
 </table>

@@ -111,6 +111,11 @@
   </tr></tbody>
   <tbody><tr>
     <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-pat-all-in-one" target="_blank"><img src="icons/plugins/pat-all-in-one.png" width="44" height="44" alt="PAT All in One" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-pat-all-in-one" target="_blank">PAT All in One</a></b> &nbsp;<code>付费</code><br>
+      <sub>加密托管 Git、SSH 等凭据，按进程授权，支持本地 MCP。免费试用 7 天。</sub>
+    </td>
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank"><img src="icons/plugins/events-viewer.svg" width="44" height="44" alt="事件查看器" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank">事件查看器</a></b> &nbsp;<code>官方模板</code><br>
       <sub>实时订阅控制面事件流并在嵌入页展示，适合快速上手的 Python 插件模板。</sub>
@@ -119,11 +124,6 @@
       <a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank"><img src="icons/plugins/showcase.svg" width="44" height="44" alt="插件能力示例" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank">插件能力示例</a></b> &nbsp;<code>官方示例</code><br>
       <sub>逐项演示 v1 插件全部能力与权限模型，是开发插件时的标准官方参考。</sub>
-    </td>
-    <td width="33%" valign="top">
-      <a href="https://store.ghostproxifier.com/v1/?lang=zh" target="_blank"><img src="icons/plugins/store.svg" width="44" height="44" alt="插件商店" /></a><br>
-      <b><a href="https://store.ghostproxifier.com/v1/?lang=zh" target="_blank">插件商店 ↗</a></b><br>
-      <sub>浏览更多官方与社区插件，在客户端「插件中心」一键安装。</sub>
     </td>
   </tr></tbody>
 </table>
