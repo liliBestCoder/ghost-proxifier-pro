@@ -122,6 +122,8 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
 
 ## Core Features
 
+- **[Launchpad](#launchpad) (new in v1.3.1)** — Press `Alt+Shift+G` to find and launch a configured app or proxy terminal, or switch to a running window.
+- **[AI assistant routing skills](#ai-assistant-routing-skills)** — Start a prompt with `/upstream` or `/no-upstream` to choose how your assistant routes terminal commands for that turn.
 - **System-Level Security Service & Zero-Plaintext Credentials (v1.3.0+)**: Watchdog runs as a Windows service that seals upstream proxy credentials at rest and sends `CONNECT` handshakes on apps' behalf; target secrets never touch disk or env vars and are injected directly into target memory.
 - **Full TCP & UDP Protocol Support**: Completely captures network traffic for target processes. Transparently routes both TCP connections (HTTP, HTTPS, WebSocket, etc.) and UDP datagrams (games, voice, DNS, etc.) through HTTP / SOCKS5 proxies.
 - **No Virtual Adapters, Zero Kernel Drivers**: Requires no TUN/TAP adapters, no WFP kernel drivers, and no routing table modifications. Extremely lightweight, strictly isolated to chosen processes, and completely eliminates bluescreens or global network disruptions.
@@ -171,6 +173,30 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
 1. Download and launch Ghost Proxifier Pro from [Releases](https://github.com/liliBestCoder/ghost-proxifier-pro/releases).
 2. Configure upstream HTTP / SOCKS5 proxy and DNS settings.
 3. Drop the target shortcut or `.exe` file into the window and start the proxied process.
+
+### Launchpad
+
+Press `Alt+Shift+G` or right-click the Ghost icon in the system tray and select **Launchpad**. Type an app name and press `Enter` to launch the first match, or use the arrow keys to select another result. Press `Ctrl+K` or `/` to return to the search box.
+
+<p align="center">
+  <img src="launchpad-en.png" width="880" alt="Launchpad in Ink &amp; Gold Light with an app grid, proxy terminals and a search box" /><br>
+  <sub>Launchpad in Ink &amp; Gold Light. Green dots mark running apps. Red badges show active connection counts.</sub>
+</p>
+
+Launchpad uses the upstream proxy and routing rules saved on each app card. Click a running app to bring its window to the front. In **Settings**, you can customize both shortcuts and enable **Auto-hide Launchpad after launch**.
+
+### AI assistant routing skills
+
+Launch your coding assistant through Ghost to fetch public packages through a proxy and reach internal services directly, without a permanent direct rule for `node.exe` or `python.exe`.
+
+In the app configuration, expand **Routing List**, click **Open Skills Folder**, and follow `INSTALL.md` for your assistant. Once installed, start your prompt with the appropriate command.
+
+| Example prompt | How the assistant routes terminal commands for this turn |
+| --- | --- |
+| `/upstream Check the latest TypeScript version on npm` | Use the assistant’s configured upstream proxy |
+| `/no-upstream Check access to our internal Git repository` | Connect directly over the local network. The alias `/direct` also works. |
+
+These commands apply only to terminal commands the assistant runs during that turn. They leave the app’s saved routing rules unchanged.
 
 ## Architecture Overview
 
