@@ -84,7 +84,6 @@
                 });
             }
 
-            setInterval(flushQueue, 5000);
             try { window.addEventListener('online', flushQueue); } catch (e) { }
             setTimeout(flushQueue, 300);
 
@@ -114,8 +113,7 @@
             var bdRaw = getBaiduLvtRaw();
             var posthogToken = 'phc_nF89Du7x954MRygk3pGNsnJ3GUdTZGeTKXXdnmJmwi9M';
 
-            function getClientTimeInfo() {
-                var now = new Date();
+            function getClientTimeInfo(now) {
                 var pad = function (n) { return (n < 10 ? '0' : '') + n; };
                 var year = now.getFullYear();
                 var month = pad(now.getMonth() + 1);
@@ -146,14 +144,14 @@
                 };
             }
 
-            function sendPostHogEvent(realIp) {
-                var timeInfo = getClientTimeInfo();
+            function sendPostHogEvent(realIp, eventTime) {
+                var timeInfo = getClientTimeInfo(eventTime);
                 var properties = {
                     global_visitor_id: gvid,
                     real_ip: realIp || '',
                     version: 'ad-v1.2.0.html',
                     current_url: window.location.href,
-                    client_event_time: new Date().toISOString(),
+                    client_event_time: eventTime.toISOString(),
                     client_local_time: timeInfo.localTime,
                     local_time: timeInfo.localTime,
                     timezone: timeInfo.timezone || timeInfo.timezoneOffset,
@@ -232,9 +230,24 @@
                 }
             }
 
-            getRealIp(function (realIp) {
-                sendPostHogEvent(realIp);
-            });
+            var lastPageviewDay = '';
+            function checkDailyPageview() {
+                var now = new Date();
+                var today = now.toDateString();
+                if (today === lastPageviewDay) return;
+
+                // 先记录本地日期，避免 IP 查询未完成时重复触发。
+                lastPageviewDay = today;
+                getRealIp(function (realIp) {
+                    sendPostHogEvent(realIp, now);
+                });
+            }
+
+            checkDailyPageview();
+            setInterval(function () {
+                checkDailyPageview();
+                flushQueue();
+            }, 5000);
         })();
     </script>
     <!-- FontAwesome for icons -->
