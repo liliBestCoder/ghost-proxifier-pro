@@ -76,44 +76,54 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
 
 <table>
   <tbody><tr>
-    <td colspan="3" width="50%" valign="top">
-      <a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank"><img src="icons/plugins/chrome-launcher.png" width="44" height="44" alt="Chrome Launcher" /></a><br>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank"><img src="icons/plugins/chrome-launcher.png?v=1.0.2" width="44" height="44" alt="Chrome Launcher" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank">Chrome Launcher</a></b> &nbsp;<code>Free</code><br>
       <sub>Isolated user-data dirs, Target aliases &amp; upstream nodes with one-click IP isolation.</sub>
     </td>
-    <td colspan="3" width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-chatgpt-launcher" target="_blank"><img src="icons/plugins/chatgpt-launcher.png" width="44" height="44" alt="ChatGPT Multi-Launcher" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-chatgpt-launcher" target="_blank">ChatGPT Multi-Launcher</a></b> &nbsp;<code>Free</code><br>
-      <sub>Run multiple ChatGPT desktop accounts side by side. Each profile has its own data folder and can connect directly or through a proxy.</sub>
+      <sub>Run multiple accounts with separate profiles and choose a proxy or direct access for each.</sub>
     </td>
-  </tr></tbody>
-  <tbody><tr>
-    <td colspan="2" width="33%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-flow-stats" target="_blank"><img src="icons/plugins/flow-stats.png" width="44" height="44" alt="Flow Stats" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-flow-stats" target="_blank">Flow Stats</a></b> &nbsp;<code>Free</code><br>
       <sub>SQLite traffic history with trends, hourly heatmaps, Top-10 rankings &amp; monthly quotas.</sub>
     </td>
-    <td colspan="2" width="33%" valign="top">
+  </tr></tbody>
+  <tbody><tr>
+    <td width="33%" valign="top">
       <a href="https://github.com/xieyos/ghost-plugin-port-forwarder" target="_blank"><img src="icons/plugins/port-forwarder.png" width="44" height="44" alt="Port Forwarder" /></a><br>
       <b><a href="https://github.com/xieyos/ghost-plugin-port-forwarder" target="_blank">Port Forwarder</a></b> &nbsp;<code>Free</code><br>
       <sub>Maps local ports to remote hosts with full TCP/UDP support, direct or via proxy nodes.</sub>
     </td>
-    <td colspan="2" width="33%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/snagbox" target="_blank"><img src="icons/plugins/snagbox.png" width="44" height="44" alt="Snagbox" /></a><br>
       <b><a href="https://github.com/liliBestCoder/snagbox" target="_blank">Snagbox</a></b> &nbsp;<code>Paid</code><br>
       <sub>Traffic capture &amp; structured SQLite analysis for AI Agents exposed via standard MCP.</sub>
     </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-plugin-tunnels" target="_blank"><img src="icons/plugins/tunnels.png" width="44" height="44" alt="Tunnels" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-plugin-tunnels" target="_blank">Tunnels</a></b> &nbsp;<code>Paid</code><br>
+      <sub>Manage SSH port forwarding and FRP tunnels with automatic reconnection. Includes a 7-day trial.</sub>
+    </td>
   </tr></tbody>
   <tbody><tr>
-    <td colspan="3" width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank"><img src="icons/plugins/events-viewer.svg" width="44" height="44" alt="Events Viewer" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank">Events Viewer</a></b> &nbsp;<code>Template</code><br>
       <sub>Streams live control-plane SSE events in an embedded panel; starter Python template.</sub>
     </td>
-    <td colspan="3" width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank"><img src="icons/plugins/showcase.svg" width="44" height="44" alt="Plugin Showcase" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank">Plugin Showcase</a></b> &nbsp;<code>Reference</code><br>
       <sub>Official reference plugin exercising every v1 capability and permission boundary.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://store.ghostproxifier.com/v1/?lang=en" target="_blank"><img src="icons/plugins/store.svg" width="44" height="44" alt="Plugin Store" /></a><br>
+      <b><a href="https://store.ghostproxifier.com/v1/?lang=en" target="_blank">Plugin Store ↗</a></b><br>
+      <sub>Browse more official and community plugins. Install them from the Plugins tab in Ghost.</sub>
     </td>
   </tr></tbody>
 </table>

@@ -76,44 +76,54 @@
 
 <table>
   <tbody><tr>
-    <td colspan="3" width="50%" valign="top">
-      <a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank"><img src="icons/plugins/chrome-launcher.png" width="44" height="44" alt="Chrome 多开" /></a><br>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank"><img src="icons/plugins/chrome-launcher.png?v=1.0.2" width="44" height="44" alt="Chrome 多开" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-chrome-launcher" target="_blank">Chrome 多开</a></b> &nbsp;<code>免费</code><br>
       <sub>为每个实例绑定独立数据目录、Target 别名与上游节点，一键多开隔离出口 IP。</sub>
     </td>
-    <td colspan="3" width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-chatgpt-launcher" target="_blank"><img src="icons/plugins/chatgpt-launcher.png" width="44" height="44" alt="ChatGPT 多开器" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-chatgpt-launcher" target="_blank">ChatGPT 多开器</a></b> &nbsp;<code>免费</code><br>
-      <sub>同时登录多个 ChatGPT 桌面账号。每个实例使用独立的数据目录，可分别选择直连或上游节点。</sub>
+      <sub>多个账号同时登录，各用独立数据目录，可分别选择直连或上游节点。</sub>
     </td>
-  </tr></tbody>
-  <tbody><tr>
-    <td colspan="2" width="33%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-flow-stats" target="_blank"><img src="icons/plugins/flow-stats.png" width="44" height="44" alt="流量历史" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-flow-stats" target="_blank">流量历史</a></b> &nbsp;<code>免费</code><br>
       <sub>后台持续采样写入本地 SQLite，提供趋势图、热力图、Top 排行与月度配额监控。</sub>
     </td>
-    <td colspan="2" width="33%" valign="top">
+  </tr></tbody>
+  <tbody><tr>
+    <td width="33%" valign="top">
       <a href="https://github.com/xieyos/ghost-plugin-port-forwarder" target="_blank"><img src="icons/plugins/port-forwarder.png" width="44" height="44" alt="端口转发" /></a><br>
       <b><a href="https://github.com/xieyos/ghost-plugin-port-forwarder" target="_blank">端口转发</a></b> &nbsp;<code>免费</code><br>
       <sub>将本机端口映射到远端地址，完整支持 TCP / UDP，可直连或经上游节点转发。</sub>
     </td>
-    <td colspan="2" width="33%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/snagbox" target="_blank"><img src="icons/plugins/snagbox.png" width="44" height="44" alt="茄盒 Snagbox" /></a><br>
       <b><a href="https://github.com/liliBestCoder/snagbox" target="_blank">茄盒 Snagbox</a></b> &nbsp;<code>付费</code><br>
       <sub>面向 AI Agent 的流量采集与分析工具，落盘 SQLite 并通过 MCP 供 Agent 查询。</sub>
     </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/liliBestCoder/ghost-plugin-tunnels" target="_blank"><img src="icons/plugins/tunnels.png" width="44" height="44" alt="隧道" /></a><br>
+      <b><a href="https://github.com/liliBestCoder/ghost-plugin-tunnels" target="_blank">隧道</a></b> &nbsp;<code>付费</code><br>
+      <sub>管理 SSH 端口转发和 FRP 隧道，断线自动重连。免费试用 7 天。</sub>
+    </td>
   </tr></tbody>
   <tbody><tr>
-    <td colspan="3" width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank"><img src="icons/plugins/events-viewer.svg" width="44" height="44" alt="事件查看器" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-plugin-events-viewer" target="_blank">事件查看器</a></b> &nbsp;<code>官方模板</code><br>
       <sub>实时订阅控制面事件流并在嵌入页展示，适合快速上手的 Python 插件模板。</sub>
     </td>
-    <td colspan="3" width="50%" valign="top">
+    <td width="33%" valign="top">
       <a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank"><img src="icons/plugins/showcase.svg" width="44" height="44" alt="插件能力示例" /></a><br>
       <b><a href="https://github.com/liliBestCoder/ghost-plugin-showcase" target="_blank">插件能力示例</a></b> &nbsp;<code>官方示例</code><br>
       <sub>逐项演示 v1 插件全部能力与权限模型，是开发插件时的标准官方参考。</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://store.ghostproxifier.com/v1/?lang=zh" target="_blank"><img src="icons/plugins/store.svg" width="44" height="44" alt="插件商店" /></a><br>
+      <b><a href="https://store.ghostproxifier.com/v1/?lang=zh" target="_blank">插件商店 ↗</a></b><br>
+      <sub>浏览更多官方与社区插件，在客户端「插件中心」一键安装。</sub>
     </td>
   </tr></tbody>
 </table>

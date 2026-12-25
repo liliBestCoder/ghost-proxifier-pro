@@ -5,6 +5,7 @@ Plugin artwork copied unchanged from the plugin source repositories:
 - chrome-launcher.png: liliBestCoder/ghost-chrome-launcher
 - chatgpt-launcher.png: liliBestCoder/ghost-chatgpt-launcher
 - flow-stats.png: liliBestCoder/ghost-flow-stats
+- tunnels.png: liliBestCoder/ghost-plugin-tunnels
 - pat-all-in-one.png: liliBestCoder/ghost-pat-all-in-one (copied unchanged from https://store.ghostproxifier.com/v1/icons/pat-all-in-one.png)
 
 License for port-forwarder.png:
