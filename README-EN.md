@@ -168,6 +168,7 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
   <img src="icons/apps/deepseek-harness.svg" alt="DeepSeek Harness">
   <img src="icons/apps/artcraft-launcher.svg" alt="ArtCraft Launcher">
   <img src="icons/apps/fork.svg" alt="Fork">
+  <img src="icons/apps/git.svg" alt="Git">
   <img src="icons/apps/node.svg" alt="Node.js">
   <img src="icons/apps/python.svg" alt="Python">
   <img src="icons/apps/ssh.svg" alt="SSH">

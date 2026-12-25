@@ -20,6 +20,7 @@ const apps = [
   ['deepseek-harness.png', 'DeepSeek Harness'],
   ['artcraft-launcher.png', 'ArtCraft Launcher'],
   ['fork.png', 'Fork'],
+  ['git.svg', 'Git'],
   ['node.png', 'Node.js'],
   ['python.exe.png', 'Python'],
   ['ssh.png', 'SSH'],
@@ -49,7 +50,8 @@ function card(source, label) {
   const bytes = readFileSync(join(icons, source));
   const type = source.endsWith('.svg') ? 'svg+xml' : bytes[0] === 0xff ? 'jpeg' : 'png';
   const lines = label.length > 13 && label.includes(' ') ? label.split(' ') : [label];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="92" height="96" viewBox="0 0 92 96">
+  // Add 4px of transparent space on each side without scaling the artwork.
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="96" viewBox="-4 0 100 96">
   <title>${escape(label)}</title>
   <style>
     rect { fill: #f6f8fa; stroke: #d1d9e0 }

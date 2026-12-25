@@ -1,0 +1,6 @@
+Git Logo by Jason Long, licensed under CC BY 3.0.
+https://git-scm.com/community/logos
+https://creativecommons.org/licenses/by/3.0/
+
+icons/git.svg is the original orange logomark. The Git card in icons/apps/
+displays it unchanged alongside the application name.

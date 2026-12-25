@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="96" viewBox="-4 0 100 96">
+  <title>Git</title>
+  <style>
+    rect { fill: #f6f8fa; stroke: #d1d9e0 }
+    text { fill: #1f2328; font: 12px "Segoe UI", Arial, sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #151b23; stroke: #30363d }
+      text { fill: #f0f6fc }
+    }
+  </style>
+  <rect x="1.5" y="1.5" width="89" height="93" rx="10"/>
+  <image x="26" y="12" width="40" height="40" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MnB0IiBoZWlnaHQ9IjkycHQiIHZpZXdCb3g9IjAgMCA3OCA3OCI+PHBhdGggZmlsbD0iI2YwM2MyZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMTApIHJvdGF0ZSgtNDUgMjkgMjkpIiBkPSJNNSw1OGMtMi43NjE0MiwwIC01LC0yLjIzODU4IC01LC01di00OGMwLC0yLjc2MTQyIDIuMjM4NTgsLTUgNSwtNWgzM3YxMi41NDQwNGMtMi4wNjU1MywwLjk0ODAxIC0zLjUsMy4wMzQ0NiAtMy41LDUuNDU1OTZjMCwwLjczNTE0IDAuMTMyMjEsMS40Mzk0MSAwLjM3NDE1LDIuMDkwMzFsLTE1LjI4Mzg0LDE1LjI4Mzg0Yy0wLjY1MDksLTAuMjQxOTQgLTEuMzU1MTcsLTAuMzc0MTUgLTIuMDkwMzEsLTAuMzc0MTVjLTMuMzEzNzEsMCAtNiwyLjY4NjI5IC02LDZjMCwzLjMxMzcxIDIuNjg2MjksNiA2LDZjMy4zMTM3MSwwIDYsLTIuNjg2MjkgNiwtNmMwLC0wLjczNTE0IC0wLjEzMjIxLC0xLjQzOTQxIC0wLjM3NDE1LC0yLjA5MDMxbDE0Ljg3NDE1LC0xNC44NzQxNWwwLDExLjUwODUxYy0yLjA2NTUzLDAuOTQ4MDEgLTMuNSwzLjAzNDQ2IC0zLjUsNS40NTU5NmMwLDMuMzEzNzEgMi42ODYyOSw2IDYsNmMzLjMxMzcxLDAgNiwtMi42ODYyOSA2LC02YzAsLTIuNDIxNDkgLTEuNDM0NDcsLTQuNTA3OTUgLTMuNSwtNS40NTU5NmwwLC0xMi4wODgwOGMyLjA2NTUzLC0wLjk0ODAxIDMuNSwtMy4wMzQ0NiAzLjUsLTUuNDU1OTZjMCwtMi40MjE0OSAtMS40MzQ0NywtNC41MDc5NSAtMy41LC01LjQ1NTk2bDAsLTEyLjU0NDA0aDEwYzIuNzYxNDIsMCA1LDIuMjM4NTggNSw1djQ4YzAsMi43NjE0MiAtMi4yMzg1OCw1IC01LDV6Ii8+PC9zdmc+"/>
+  <text x="46" y="76">Git</text>
+</svg>
