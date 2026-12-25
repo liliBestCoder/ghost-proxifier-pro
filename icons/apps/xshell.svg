@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="96" viewBox="0 0 92 96">
+  <title>Xshell</title>
+  <style>
+    rect { fill: #f6f8fa; stroke: #d1d9e0 }
+    text { fill: #1f2328; font: 12px "Segoe UI", Arial, sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #151b23; stroke: #30363d }
+      text { fill: #f0f6fc }
+    }
+  </style>
+  <rect x="1.5" y="1.5" width="89" height="93" rx="10"/>
+  <image x="26" y="12" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAUjSURBVGhD7ZhtbttGEIZnqQ8nSIDqCPIJYv8okMguKp/AzAlin8DuCWKfoPYJ7J7A7Akio3YaoD/qnsC6QVSghW1JFPu+yyVNSssPSVTbH3oARruSQ+7szLyzQ1mzZs2a/xRlPldK4HZbQ3nqKnH2MevisS18zYsMcPUDCXhdOzLuNb3f7sKfilmpAVz4WIZHgahjTKMFl6GP/33a9D5fmnkmKzPgwX3bronzCY9om68WodCQlRjwl9vZaorC4ufa9UywyLOGd/uDmaao3IBw52u/Y1jJ4hPcNaSxp7wecybGMZ+VwJgPw6byxZOtkYyuzDimUgPGMvq4ZMwX0R25Oz+asaayEDKhc2+mRfQmMvkZ6qTDAbvYVqK+xxASW4wvau+ld9PjuDIDhu7OBT4OwlkmfTz8MHr4NHMoV7/p3W5yUKEBHex+7oP7SMLtZBIO3W+3lNRagfiDZPF6cndPlAQIxzyCQ8prJQZg8VtYPJUnE1/8zZfeF+g6F/idq2RCjyWTPaX5Q3f3DPMj/YsdVOzbvUqSOJBakcsvo8U/uJ0DLJ5qMq1UuIe6GLkdvfNN74bVO+9I0X1wd7sVqZAPD2QTIGHNUGoiuaGBxD55dN9x8UxWa/GKUHhupTKaxUjGevdNqBXKrCPOR9YUk+zWhA9RVXkgn1dO4ys/ETplC1zrUcbaq5Rb/Y0FR9QbBflD8gXzVs7UAYtxXUP8mukMQxluv4bKzFcrgnM847hAIAbwABdPt851sejEIK5zz+91qesCFSZyoMOpGPUN/21IM/57H9LJIvZ8+dsOdLR085DANZ8a7BTvkTpkJUFMHzGmOfbFOdRf2kmuBRsFM1KHN6fPvHi+vvQdWHVtfp2HFiXMjA3BT2Zgox2ek+iFm14gzvspTwwmIlSc2ICJBH+aYUxNJtqoJA40fBEP8GYpL/gyQeHJJhA5jjR+w/vFg9c2hxJs80KF3kQ19vBTfBRBbGsDmTf6iwycF1LPdX826kMUFiSMb3Vuplao8RCN+7H7Thv/GqH3CjE+FL9reogY9MdaPusmlLJwTIwt4oUWzuepo21D6idToWGjPRHnCoYEPD/hHveWytzf8H6lR2BI7YP+JgNdBxCTuTuXw0EyF7gZQxHEd1mPUtFmmx94KpFPfIsRAgGY2RxtQFNqdNcCYcRcCC6SccqwQFzvYbjQ/QB2/waeDOuLMVLjy9PMPbUB3DnE3KJeYHG6SuYDjaBGlwinadAv+DTetKepc9OAxdCMY7QBpClNqsiiu8Z+9VPSE0xqKg2LTzlD1Dn7hejUOt2eQlatcp/qB57cDhoJlXtaLEDvYLSIJHzVUkc8o6i9wbQNjw/wLOj/5I8N2bhMFizKLRXLTA1hA2MmMTMNTXg2ktzjcRHopk4a3udTM50L++JlwFqRrsohMwaYl1K53VVJ4IXgFGcZz/bgaUbu2y4kk963NfaX6L6sRxBrS/no7hwjOVIavwQUCBwfgmso1t0YhjHEmKQj+Rs1oc6w2sff2RZOBhQEW1gSqwGkXGO9ehBOp5Gs2sg0gPwPjLhD6ECOs4ll1AYt5w6Y6b8NFY1VPZdcD0SYnKAnZsr+isiU42lKGUBMO8i2MSvZqoJV/H2ZxZPSBkSE/S+98VwlKwJqpc7zEtbG3AZEmEaeR91lPaIX3pT6WZl6Mc3CBkSE5x+H72f2cbNS733Cs5HqsZ19UbLQZbG0AdOwQPGdjiOqNRE/lfQ+4psd2DILXrOmUkT+AWl8IJC9pXvLAAAAAElFTkSuQmCC"/>
+  <text x="46" y="76">Xshell</text>
+</svg>

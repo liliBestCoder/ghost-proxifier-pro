@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="96" viewBox="0 0 92 96">
+  <title>Antigravity</title>
+  <style>
+    rect { fill: #f6f8fa; stroke: #d1d9e0 }
+    text { fill: #1f2328; font: 12px "Segoe UI", Arial, sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #151b23; stroke: #30363d }
+      text { fill: #f0f6fc }
+    }
+  </style>
+  <rect x="1.5" y="1.5" width="89" height="93" rx="10"/>
+  <image x="26" y="12" width="40" height="40" href="data:image/png;base64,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"/>
+  <text x="46" y="76">Antigravity</text>
+</svg>

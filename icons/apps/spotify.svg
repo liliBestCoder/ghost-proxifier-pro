@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="96" viewBox="0 0 92 96">
+  <title>Spotify</title>
+  <style>
+    rect { fill: #f6f8fa; stroke: #d1d9e0 }
+    text { fill: #1f2328; font: 12px "Segoe UI", Arial, sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #151b23; stroke: #30363d }
+      text { fill: #f0f6fc }
+    }
+  </style>
+  <rect x="1.5" y="1.5" width="89" height="93" rx="10"/>
+  <image x="26" y="12" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEMElEQVR4AWIgFsjdSeKRu51kKXcL0Hs5QNeuRGG4ts1Uz7Zt287Js+238GzbtnVt26pt2+23e9O7ck8zdXvW+lczmT3b+89Uv0/bpn8F5vK8WiDP8o7ne7UM/XCRdRmvH8qiUGxgYKq29YZybcsNnaBHgU5kypD9nzM6DkeO2nBSpsMbJZdoW/UlKO1QG1Wig7OL0HFRUpbhNVLjkUTxBoYbRNlYgI56dL2alGmED8s4wgngNw53iYJxQhc6f0rKcMQNbpyaIfirHJoQ4ATZtc+E1EnSjmC3Wsm4ZOIVLdvwHBh9un6poubjCmzUYetC59RH0bGLbYSbQR5eLwP/mLP+PrV8izPvsP4U/ALmcH4zshXDmRhkF3A+whq9YT3I82bePQ5OQTAVLgjWcgyvhIIbXZ0zl5h7k4eWZfghE43s/pJJHHoJzEdPjWpEkbt+u/EsRwDCU6xRs3nu2AnMCNTSHUei+0Ui3jZgqsgoDelP+hGCvSwOtAh5mM75sJ/M+hhwOYfu4O+jlOAp3j/O+j7WN2DoTIkeo1Fa1o0eVkdS8m5xRT4F2WfQXW2xU8KZQyX99znTK5sZHPgQ/I/32dKcoEvRVN2gFVQgu0FGDZ13mw5575iyktvceP+e5Vwn6ztdpLGG0bmdphNlIJ8zufwtEKOgyYa0us1vws8YOZsR903KMLxZf2GVY+9TcWCuwmiNfIAQegZcSURShr1ACilNYi+Nd/uR/pN4pwvdgllkoczqkDhuTtDvrBud+mCGlGC13VeNzbuSskf2EcEhf3FKympOQcsQzLhM5UA7m9cl5d7kSbSJyBwPbgCPovQFonwZPCOGwOUYPRy56KTsG90tzoSg43LkFkpG1A6oS1DI3nQUpPPc2FdXdX/UIrcR+a9x6GqMxyfmGH2ckZShJ7C/VOHADHHgy2HzOCkF9WIQ1Ml6QHQQmjkNMq4JOBPHu0V2OnH2EynBvYpbTpcZ1TfIPAmuAafCeEdy7TqEv0fQgKfy7jrwLHL/SdYsDnXKebBKmM8mc8KGd1ArFDEyNgJb2du1v6Zx6Q5XvmLeNGaQ1Bf6DUpkHZ2tu5rM54ljuwsHyC1K+miI0S4hgEP4DNO5EI6NQCnKbgTXCJ2Cn8A8sAqsA6vN9ffgCZSdQlZCxRkcCReS6dOhnoC/kffr/xjpqjSBzmF+ZptQuiIpXX9Ias9EeMv8K2TbsXntzjchxmW8Lh3oWovx7zBUpYh+Hk6GO19ILpIOn4QLSS22zlNdyV6dhCvZizSwp+qfkHBptglzgLJwBwgblM/l6ixOTMC1/HsCjBnuPyaSiVfGpSdgTEn7kJHb9kS6foE5He2jMNwuX0RpOCKn5qP8QTARQrco+1eIRcULFt4oEZIRAjNHbXx+KPPHmUOF4YBcx2eC5WAZmAE+EW6HUw4xGW5Yv17BYLpO80pWbgAAAABJRU5ErkJggg=="/>
+  <text x="46" y="76">Spotify</text>
+</svg>

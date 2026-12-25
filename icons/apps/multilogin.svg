@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="96" viewBox="0 0 92 96">
+  <title>Multilogin</title>
+  <style>
+    rect { fill: #f6f8fa; stroke: #d1d9e0 }
+    text { fill: #1f2328; font: 12px "Segoe UI", Arial, sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #151b23; stroke: #30363d }
+      text { fill: #f0f6fc }
+    }
+  </style>
+  <rect x="1.5" y="1.5" width="89" height="93" rx="10"/>
+  <image x="26" y="12" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAP2SURBVFhHxZdbbBRVGMdnmigoCWJaMYQoik9EH33CxCd9M4WCYDHUUqCtWJKabUxrlQTlZiIaNU1MSBGkxGgDqQnUmMglkdS0FgNaa9ttxd2a3uh0L7Pd28xu/37f7JmdHbrdGYKl/+SXmTnfufznzDlnzpHuFIASoonoIsLEvYrr4LoaiWLRzHxRkKkmQsRiievmNkSrQpxAfEzcL3FbonUSPbCr+61qs/FiYjG7fSFxmyVsgAeHa6XSc7j8p44POjTUn02iqV3D2S4dSiQtctyVGtkAj1BX+sWr49nmBOTKJCQB3zMPVyfR+F0S8eRdGeliA66mWucNDcv3Wg2aBu5k46EEwlHXJsJswFH/KjpW7cu8eS5Fu+zPJlu+SGBubk6ULixXBt46bW98fUMMHT0RhNQoxpVZHL+g0iew5/mpTxOlC8vRgJ5KoaTOqnzVm3HcmoiLqKVvrs3aDJS3zM+TT44G/pnSbBXXnIyKiF0pMvq0J5bN95QnjnTaeSw4GvjDTxW+Ec9y9PuYiNjF3/zFw9QLIt/KmphhykmOBiYC1P0VEQOJ2HNiVkTsStHbPlmvZvOu2a/+Pwa4kvVvByDtDEEmVu4N0qyYP8DOdVP3U9zM9/LRoKuZ4GiA9f63QUivKwYy8fx7ASiq9Xb8mR6rteJM6yV3f3JXBpRwAmv3TULeMZXlmfrb+PmvzEj/4TcV6+qs+AbPJOIJ3Yg5yZUB1uXfw3ho5xjk1yyKysdQ0aLAd1tDKJKA59QkHt09hl5vRJRylmsDrIu/BvBIpR/ydguJWFExioPtM1CjOoJq/vk/E9ExPJ4UT5ZcG0hqaYwHNPT7VLzQ7IO87dY8nqj1oaNbFSUstXeFsXqPD21XgyLFkisDUyENG5v9eHz3CDUQgqZp+LJzAqurhiFv9dp51Yu6ExO0gqaNX/c7X9PYoDSOnbk6I2q05GhAUTU8Vz8CecsAJIKvZR/5qTvjUEIxeFr9WLY9k27GmfLjo6j8fNRIM9PbriiiVksFDfA8Lj1C3VvWB2lzH2SiiO5rW/5GkAadmWfAH8ZLB4Yy+Qjzat6bz21Xpo0yuSpooLOXFqBNN7I8sPUmzlway7vGa5qOhlYyS/mY3HJM6aFBTIcypnPFBhZcMUo/HIRcej3LJ+f9xhsvJDZW9Sn1RE4ZZtuxAWh63nXB2JDk3ZLxEly8oxfyK90G66qu00xwXlwmZ6JYXtZjlJGIBzf3YHw6//+DZGzJ8m5K2UDTySE0tg4anPpxVEQKi3vowGkvaj7rN3j3q6FCvWZsSvkotlTb8sxRjW6W7mDCogdm6Y5mLE4gluZwmisK8lGNB+ZiHM9LRDNCkvQfTT/5YTUdDxQAAAAASUVORK5CYII="/>
+  <text x="46" y="76">Multilogin</text>
+</svg>

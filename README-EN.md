@@ -154,48 +154,40 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
 
 ## Supported Apps
 
-<table width="100%" style="table-layout: fixed;">
-  <tr valign="top">
-    <td align="center" width="16.67%"><img src="icons/chrome.exe.png" width="40" alt="Chrome"><br><sub>Chrome</sub></td>
-    <td align="center" width="16.67%"><img src="icons/msedge.exe.png" width="40" alt="MS Edge"><br><sub>MS Edge</sub></td>
-    <td align="center" width="16.67%"><img src="icons/firefox.exe.png" width="40" alt="Firefox"><br><sub>Firefox</sub></td>
-    <td align="center" width="16.67%"><img src="icons/chatgpt.png" width="40" alt="ChatGPT"><br><sub>ChatGPT</sub></td>
-    <td align="center" width="16.67%"><img src="icons/gemini.png" width="40" alt="Gemini"><br><sub>Gemini</sub></td>
-    <td align="center" width="16.67%"><img src="icons/claude_desktop.png" width="40" alt="Claude Desktop"><br><sub>Claude Desktop</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center"><img src="icons/claude.exe.png" width="40" alt="Claude Code"><br><sub>Claude Code</sub></td>
-    <td align="center"><img src="icons/Codex.png" width="40" alt="Codex"><br><sub>Codex</sub></td>
-    <td align="center"><img src="icons/antigravity.exe.png" width="40" alt="Antigravity"><br><sub>Antigravity</sub></td>
-    <td align="center"><img src="icons/deepseek-harness.png" width="40" alt="DeepSeek Harness"><br><sub>DeepSeek Harness</sub></td>
-    <td align="center"><img src="icons/artcraft-launcher.png" width="40" alt="ArtCraft Launcher"><br><sub>ArtCraft Launcher</sub></td>
-    <td align="center"><img src="icons/fork.png" width="40" alt="Fork"><br><sub>Fork</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center"><img src="icons/node.png" width="40" alt="Node.js"><br><sub>Node.js</sub></td>
-    <td align="center"><img src="icons/python.exe.png" width="40" alt="Python"><br><sub>Python</sub></td>
-    <td align="center"><img src="icons/ssh.png" width="40" alt="SSH"><br><sub>SSH</sub></td>
-    <td align="center"><img src="icons/cmd.exe.png" width="40" alt="CMD"><br><sub>CMD</sub></td>
-    <td align="center"><img src="icons/powershell.exe.png" width="40" alt="PowerShell"><br><sub>PowerShell</sub></td>
-    <td align="center"><img src="icons/unigetui.png" width="40" alt="UniGetUI"><br><sub>UniGetUI</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center"><img src="icons/finalshell.exe.png" width="40" alt="FinalShell"><br><sub>FinalShell</sub></td>
-    <td align="center"><img src="icons/xshell.exe.png" width="40" alt="Xshell"><br><sub>Xshell</sub></td>
-    <td align="center"><img src="icons/mysqlworkbench.exe.png" width="40" alt="MySQL Workbench"><br><sub>MySQL Workbench</sub></td>
-    <td align="center"><img src="icons/mstsc.exe.png" width="40" alt="MSTSC (Remote Desktop)"><br><sub>MSTSC</sub></td>
-    <td align="center"><img src="icons/rclone-manager.png" width="40" alt="RClone Manager"><br><sub>RClone Manager</sub></td>
-    <td align="center"><img src="icons/multilogin.exe.png" width="40" alt="Multilogin"><br><sub>Multilogin</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center"><img src="icons/spotify.png" width="40" alt="Spotify"><br><sub>Spotify</sub></td>
-    <td align="center"><img src="icons/ytdlp-interface.png" width="40" alt="ytdlp-interface"><br><sub>ytdlp-interface</sub></td>
-    <td align="center"><img src="icons/hyperdown.png" width="40" alt="HyperDown"><br><sub>HyperDown</sub></td>
-    <td align="center"><img src="icons/bluestacks_x.png" width="40" alt="BlueStacks X"><br><sub>BlueStacks X</sub></td>
-    <td align="center"><img src="icons/cf.exe.png" width="40" alt="CF (CrossFire)"><br><sub>CF</sub></td>
-    <td align="center"><img src="icons/cainxy.svg" width="40" alt="CainXY"><br><sub>CainXY</sub></td>
-  </tr>
-</table>
+<!-- apps:start -->
+<p align="left">
+  <img src="icons/apps/chrome.svg" alt="Chrome">
+  <img src="icons/apps/msedge.svg" alt="MS Edge">
+  <img src="icons/apps/firefox.svg" alt="Firefox">
+  <img src="icons/apps/chatgpt.svg" alt="ChatGPT">
+  <img src="icons/apps/gemini.svg" alt="Gemini">
+  <img src="icons/apps/claude_desktop.svg" alt="Claude Desktop">
+  <img src="icons/apps/claude.svg" alt="Claude Code">
+  <img src="icons/apps/codex.svg" alt="Codex">
+  <img src="icons/apps/antigravity.svg" alt="Antigravity">
+  <img src="icons/apps/deepseek-harness.svg" alt="DeepSeek Harness">
+  <img src="icons/apps/artcraft-launcher.svg" alt="ArtCraft Launcher">
+  <img src="icons/apps/fork.svg" alt="Fork">
+  <img src="icons/apps/node.svg" alt="Node.js">
+  <img src="icons/apps/python.svg" alt="Python">
+  <img src="icons/apps/ssh.svg" alt="SSH">
+  <img src="icons/apps/cmd.svg" alt="CMD">
+  <img src="icons/apps/powershell.svg" alt="PowerShell">
+  <img src="icons/apps/unigetui.svg" alt="UniGetUI">
+  <img src="icons/apps/finalshell.svg" alt="FinalShell">
+  <img src="icons/apps/xshell.svg" alt="Xshell">
+  <img src="icons/apps/mysqlworkbench.svg" alt="MySQL Workbench">
+  <img src="icons/apps/mstsc.svg" alt="MSTSC (Remote Desktop)">
+  <img src="icons/apps/rclone-manager.svg" alt="RClone Manager">
+  <img src="icons/apps/multilogin.svg" alt="Multilogin">
+  <img src="icons/apps/spotify.svg" alt="Spotify">
+  <img src="icons/apps/ytdlp-interface.svg" alt="ytdlp-interface">
+  <img src="icons/apps/hyperdown.svg" alt="HyperDown">
+  <img src="icons/apps/bluestacks_x.svg" alt="BlueStacks X">
+  <img src="icons/apps/cf.svg" alt="CF (CrossFire)">
+  <img src="icons/apps/cainxy.svg" alt="CainXY">
+</p>
+<!-- apps:end -->
 
 > Ghost can manage Windows apps that use Winsock. After adding an app, [verify its route](https://ghostproxifier.com/docs-quickstart-en.html#verify) by making a network request from the app itself.
 

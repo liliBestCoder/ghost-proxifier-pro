@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="96" viewBox="0 0 92 96">
+  <title>CMD</title>
+  <style>
+    rect { fill: #f6f8fa; stroke: #d1d9e0 }
+    text { fill: #1f2328; font: 12px "Segoe UI", Arial, sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #151b23; stroke: #30363d }
+      text { fill: #f0f6fc }
+    }
+  </style>
+  <rect x="1.5" y="1.5" width="89" height="93" rx="10"/>
+  <image x="26" y="12" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAALUSURBVGhD7ZlNaBNREMcnRj0FLHgRb/HiwbM3TwbTSkgFodT6AZ6tB6mKPQhaLNS7evcoCEJSgkmTBhoSAjm0NIaAhIQkBIWQ2Jjv7/hm8nabdJs0Vezuwv5g8p83u5T57+57L9mChoaGutHhx+s3a491Ot07qiicer32dG115T1LWyx6ZGBl9W3v9twdTGXhw0cb6eLDW6Tjxl8+f4JXL5cvsOEei6YiDBwHbuAyS3+wKIsG5ubvQjGXweFYesMfEo46jgye05f+ub0BFWKQ8xcvCQausCE2WxQNLNx7AM+fPMIhMfgHDssnjW63K8kFbbfb0Ol0SFutlqjNZhNqtRp73us0Fvj2PSkxcIqOqBjRAF4RNTL2DtjtdopROJ1OnsnHSAM2mw1mZ2cp1tfXeRXA4XDwrI/L5eKZPEw0B6xWK88ALBYLzwBmZmZINzY2SOXgnyfx9PQ0qdvtJj1pJjIw7hFCzGYzqcfjIT1JxH1gfuE+vFhapCKCqxLOAwQfIWGVQh0VeBdMJhPlXq+Xzj8Mg8FAKqz5Anq9nuLgfiEwdh/I7RV5to8wiY8Cm8hms2A0GmF3dxf8fj+wL4cjo1KpUAw2j+CmhjVhgxtsHsnmf/Nsn7+eA6VSCRKJBIRCIdja2oJwOAzJZBLy+fzQ7vm/OZYBvDLYJDYcCAQgFotBoVDgR+VhIgPlchkikQhsbm5CNBqFarXKj8jPWAN4xbFhn88HqVSKxkpDNHBwwmQyGVpJ4vE4rQZKRXIHsNmdnR3Y3t6GRqPBq8plyAAuYcFgENLpNK8oH9FAt9ujZz2Xy/GKOhANtNnGgZuL2pDMAbWhGZAbzYDcaAbkRjMgN5oBuRHfSly7fpMKSsfv/Sp9vb70bPnGuakp+V6vHQPW/FUm+N+ZnyyqZIBxhsUUD8yVDP7K+sUC3wN1BAOop1mcZaHHgoLBH+ZookMjDQ0NNQPwBwTZzWZBJE2BAAAAAElFTkSuQmCC"/>
+  <text x="46" y="76">CMD</text>
+</svg>

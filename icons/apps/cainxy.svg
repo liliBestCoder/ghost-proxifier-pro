@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="96" viewBox="0 0 92 96">
+  <title>CainXY</title>
+  <style>
+    rect { fill: #f6f8fa; stroke: #d1d9e0 }
+    text { fill: #1f2328; font: 12px "Segoe UI", Arial, sans-serif; text-anchor: middle }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #151b23; stroke: #30363d }
+      text { fill: #f0f6fc }
+    }
+  </style>
+  <rect x="1.5" y="1.5" width="89" height="93" rx="10"/>
+  <image x="26" y="12" width="40" height="40" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB4PSI2IiB5PSI3IiB3aWR0aD0iNTIiIGhlaWdodD0iNTAiIHJ4PSIxMCIgZmlsbD0iIzI1NjNhNiIvPgogIDxwYXRoIGQ9Ik02IDE3YTEwIDEwIDAgMCAxIDEwLTEwaDMyYTEwIDEwIDAgMCAxIDEwIDEwdjVINloiIGZpbGw9IiM2MGE1ZGYiLz4KICA8Y2lyY2xlIGN4PSIxNSIgY3k9IjE1IiByPSIyLjUiIGZpbGw9IiNmZmYiLz4KICA8Y2lyY2xlIGN4PSIyMyIgY3k9IjE1IiByPSIyLjUiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNMTYgMzF2MTVhMyAzIDAgMCAwIDMgM2gyNmEzIDMgMCAwIDAgMy0zVjM0YTMgMyAwIDAgMC0zLTNIMzJsLTQtNGgtOWEzIDMgMCAwIDAtMyAzWiIgZmlsbD0iI2ZiYmYyNCIvPgogIDxyZWN0IHg9IjE2IiB5PSIzNSIgd2lkdGg9IjMyIiBoZWlnaHQ9IjE0IiByeD0iMyIgZmlsbD0iI2ZmZGE3MyIvPgo8L3N2Zz4K"/>
+  <text x="46" y="76">CainXY</text>
+</svg>
