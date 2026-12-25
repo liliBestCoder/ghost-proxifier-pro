@@ -7,6 +7,9 @@ import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const icons = join(root, 'icons');
 const output = join(icons, 'apps');
+const sidePadding = 4;
+const width = 92 + 2 * sidePadding;
+const height = 96;
 const apps = [
   ['chrome.exe.png', 'Chrome'],
   ['msedge.exe.png', 'MS Edge'],
@@ -50,8 +53,7 @@ function card(source, label) {
   const bytes = readFileSync(join(icons, source));
   const type = source.endsWith('.svg') ? 'svg+xml' : bytes[0] === 0xff ? 'jpeg' : 'png';
   const lines = label.length > 13 && label.includes(' ') ? label.split(' ') : [label];
-  // Add 4px of transparent space on each side without scaling the artwork.
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="96" viewBox="-4 0 100 96">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="-${sidePadding} 0 ${width} ${height}">
   <title>${escape(label)}</title>
   <style>
     rect { fill: #f6f8fa; stroke: #d1d9e0 }
@@ -76,8 +78,9 @@ for (const [source, label] of apps) {
 for (const file of ['README.md', 'README-EN.md']) {
   const path = join(root, file);
   const original = readFileSync(path, 'utf8');
+  // Reserve the same space even when some cached SVGs have an older width.
   const tags = apps.map(([source, label, zh = label, en = label]) =>
-    `  <img src="icons/apps/${filename(source)}" alt="${escape(file === 'README.md' ? zh : en)}">`);
+    `  <img src="icons/apps/${filename(source)}" width="${width}" height="${height}" alt="${escape(file === 'README.md' ? zh : en)}">`);
   const block = /<!-- apps:start -->[\s\S]*?<!-- apps:end -->/;
   if (!block.test(original)) throw new Error(`Missing app list markers in ${file}`);
   const updated = original.replace(block, () =>
