@@ -156,37 +156,37 @@ Open **Plugins** in the client sidebar to browse and one-click install official 
 
 <!-- apps:start -->
 <p align="left">
-  <img src="icons/apps/chrome.svg" width="100" height="96" alt="Chrome">
-  <img src="icons/apps/msedge.svg" width="100" height="96" alt="MS Edge">
-  <img src="icons/apps/firefox.svg" width="100" height="96" alt="Firefox">
-  <img src="icons/apps/chatgpt.svg" width="100" height="96" alt="ChatGPT">
-  <img src="icons/apps/gemini.svg" width="100" height="96" alt="Gemini">
-  <img src="icons/apps/claude_desktop.svg" width="100" height="96" alt="Claude Desktop">
-  <img src="icons/apps/claude.svg" width="100" height="96" alt="Claude Code">
-  <img src="icons/apps/codex.svg" width="100" height="96" alt="Codex">
-  <img src="icons/apps/antigravity.svg" width="100" height="96" alt="Antigravity">
-  <img src="icons/apps/deepseek-harness.svg" width="100" height="96" alt="DeepSeek Harness">
-  <img src="icons/apps/artcraft-launcher.svg" width="100" height="96" alt="ArtCraft Launcher">
-  <img src="icons/apps/fork.svg" width="100" height="96" alt="Fork">
-  <img src="icons/apps/git.svg" width="100" height="96" alt="Git">
-  <img src="icons/apps/node.svg" width="100" height="96" alt="Node.js">
-  <img src="icons/apps/python.svg" width="100" height="96" alt="Python">
-  <img src="icons/apps/ssh.svg" width="100" height="96" alt="SSH">
-  <img src="icons/apps/cmd.svg" width="100" height="96" alt="CMD">
-  <img src="icons/apps/powershell.svg" width="100" height="96" alt="PowerShell">
-  <img src="icons/apps/unigetui.svg" width="100" height="96" alt="UniGetUI">
-  <img src="icons/apps/finalshell.svg" width="100" height="96" alt="FinalShell">
-  <img src="icons/apps/xshell.svg" width="100" height="96" alt="Xshell">
-  <img src="icons/apps/mysqlworkbench.svg" width="100" height="96" alt="MySQL Workbench">
-  <img src="icons/apps/mstsc.svg" width="100" height="96" alt="MSTSC (Remote Desktop)">
-  <img src="icons/apps/rclone-manager.svg" width="100" height="96" alt="RClone Manager">
-  <img src="icons/apps/multilogin.svg" width="100" height="96" alt="Multilogin">
-  <img src="icons/apps/spotify.svg" width="100" height="96" alt="Spotify">
-  <img src="icons/apps/ytdlp-interface.svg" width="100" height="96" alt="ytdlp-interface">
-  <img src="icons/apps/hyperdown.svg" width="100" height="96" alt="HyperDown">
-  <img src="icons/apps/bluestacks_x.svg" width="100" height="96" alt="BlueStacks X">
-  <img src="icons/apps/cf.svg" width="100" height="96" alt="CF (CrossFire)">
-  <img src="icons/apps/cainxy.svg" width="100" height="96" alt="CainXY">
+  <img src="icons/apps/chrome.svg" width="97" height="96" alt="Chrome">
+  <img src="icons/apps/msedge.svg" width="97" height="96" alt="MS Edge">
+  <img src="icons/apps/firefox.svg" width="97" height="96" alt="Firefox">
+  <img src="icons/apps/chatgpt.svg" width="97" height="96" alt="ChatGPT">
+  <img src="icons/apps/gemini.svg" width="97" height="96" alt="Gemini">
+  <img src="icons/apps/claude_desktop.svg" width="97" height="96" alt="Claude Desktop">
+  <img src="icons/apps/claude.svg" width="97" height="96" alt="Claude Code">
+  <img src="icons/apps/codex.svg" width="97" height="96" alt="Codex">
+  <img src="icons/apps/antigravity.svg" width="97" height="96" alt="Antigravity">
+  <img src="icons/apps/deepseek-harness.svg" width="97" height="96" alt="DeepSeek Harness">
+  <img src="icons/apps/artcraft-launcher.svg" width="97" height="96" alt="ArtCraft Launcher">
+  <img src="icons/apps/fork.svg" width="97" height="96" alt="Fork">
+  <img src="icons/apps/git.svg" width="97" height="96" alt="Git">
+  <img src="icons/apps/node.svg" width="97" height="96" alt="Node.js">
+  <img src="icons/apps/python.svg" width="97" height="96" alt="Python">
+  <img src="icons/apps/ssh.svg" width="97" height="96" alt="SSH">
+  <img src="icons/apps/cmd.svg" width="97" height="96" alt="CMD">
+  <img src="icons/apps/powershell.svg" width="97" height="96" alt="PowerShell">
+  <img src="icons/apps/unigetui.svg" width="97" height="96" alt="UniGetUI">
+  <img src="icons/apps/finalshell.svg" width="97" height="96" alt="FinalShell">
+  <img src="icons/apps/xshell.svg" width="97" height="96" alt="Xshell">
+  <img src="icons/apps/mysqlworkbench.svg" width="97" height="96" alt="MySQL Workbench">
+  <img src="icons/apps/mstsc.svg" width="97" height="96" alt="MSTSC (Remote Desktop)">
+  <img src="icons/apps/rclone-manager.svg" width="97" height="96" alt="RClone Manager">
+  <img src="icons/apps/multilogin.svg" width="97" height="96" alt="Multilogin">
+  <img src="icons/apps/spotify.svg" width="97" height="96" alt="Spotify">
+  <img src="icons/apps/ytdlp-interface.svg" width="97" height="96" alt="ytdlp-interface">
+  <img src="icons/apps/hyperdown.svg" width="97" height="96" alt="HyperDown">
+  <img src="icons/apps/bluestacks_x.svg" width="97" height="96" alt="BlueStacks X">
+  <img src="icons/apps/cf.svg" width="97" height="96" alt="CF (CrossFire)">
+  <img src="icons/apps/cainxy.svg" width="97" height="96" alt="CainXY">
 </p>
 <!-- apps:end -->
 

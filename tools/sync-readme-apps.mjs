@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const icons = join(root, 'icons');
 const output = join(icons, 'apps');
-const sidePadding = 4;
+const sidePadding = 2.5;
 const width = 92 + 2 * sidePadding;
 const height = 96;
 const apps = [
