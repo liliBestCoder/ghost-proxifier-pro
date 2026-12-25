@@ -169,33 +169,49 @@
 ## 已支持应用
 
 <table width="100%" style="table-layout: fixed;">
-  <tr>
-    <td align="center" width="10%"><img src="icons/chrome.exe.png" width="40" alt="Chrome"><br><sub>Chrome</sub></td>
-    <td align="center" width="10%"><img src="icons/msedge.exe.png" width="40" alt="MS Edge"><br><sub>MS Edge</sub></td>
-    <td align="center" width="10%"><img src="icons/firefox.exe.png" width="40" alt="Firefox"><br><sub>Firefox</sub></td>
-    <td align="center" width="10%"><img src="icons/claude_desktop.png" width="40" alt="Claude Desktop"><br><sub>Claude Desktop</sub></td>
-    <td align="center" width="10%"><img src="icons/claude.exe.png" width="40" alt="Claude Code"><br><sub>Claude Code</sub></td>
-    <td align="center" width="10%"><img src="icons/Codex.png" width="40" alt="Codex"><br><sub>Codex</sub></td>
-    <td align="center" width="10%"><img src="icons/antigravity.exe.png" width="40" alt="Antigravity"><br><sub>Antigravity</sub></td>
-    <td align="center" width="10%"><img src="icons/node.png" width="40" alt="Node.js"><br><sub>Node.js</sub></td>
-    <td align="center" width="10%"><img src="icons/python.exe.png" width="40" alt="Python"><br><sub>Python</sub></td>
-    <td align="center" width="10%"><img src="icons/ssh.png" width="40" alt="SSH"><br><sub>SSH</sub></td>
+  <tr valign="top">
+    <td align="center" width="16.67%"><img src="icons/chrome.exe.png" width="40" alt="Chrome"><br><sub>Chrome</sub></td>
+    <td align="center" width="16.67%"><img src="icons/msedge.exe.png" width="40" alt="MS Edge"><br><sub>MS Edge</sub></td>
+    <td align="center" width="16.67%"><img src="icons/firefox.exe.png" width="40" alt="Firefox"><br><sub>Firefox</sub></td>
+    <td align="center" width="16.67%"><img src="icons/chatgpt.png" width="40" alt="ChatGPT"><br><sub>ChatGPT</sub></td>
+    <td align="center" width="16.67%"><img src="icons/gemini.png" width="40" alt="Gemini"><br><sub>Gemini</sub></td>
+    <td align="center" width="16.67%"><img src="icons/claude_desktop.png" width="40" alt="Claude Desktop"><br><sub>Claude Desktop</sub></td>
   </tr>
-  <tr>
+  <tr valign="top">
+    <td align="center"><img src="icons/claude.exe.png" width="40" alt="Claude Code"><br><sub>Claude Code</sub></td>
+    <td align="center"><img src="icons/Codex.png" width="40" alt="Codex"><br><sub>Codex</sub></td>
+    <td align="center"><img src="icons/antigravity.exe.png" width="40" alt="Antigravity"><br><sub>Antigravity</sub></td>
+    <td align="center"><img src="icons/deepseek-harness.png" width="40" alt="DeepSeek Harness"><br><sub>DeepSeek Harness</sub></td>
+    <td align="center"><img src="icons/artcraft-launcher.png" width="40" alt="ArtCraft Launcher"><br><sub>ArtCraft Launcher</sub></td>
+    <td align="center"><img src="icons/fork.png" width="40" alt="Fork"><br><sub>Fork</sub></td>
+  </tr>
+  <tr valign="top">
+    <td align="center"><img src="icons/node.png" width="40" alt="Node.js"><br><sub>Node.js</sub></td>
+    <td align="center"><img src="icons/python.exe.png" width="40" alt="Python"><br><sub>Python</sub></td>
+    <td align="center"><img src="icons/ssh.png" width="40" alt="SSH"><br><sub>SSH</sub></td>
+    <td align="center"><img src="icons/cmd.exe.png" width="40" alt="CMD"><br><sub>CMD</sub></td>
+    <td align="center"><img src="icons/powershell.exe.png" width="40" alt="PowerShell"><br><sub>PowerShell</sub></td>
+    <td align="center"><img src="icons/unigetui.png" width="40" alt="UniGetUI"><br><sub>UniGetUI</sub></td>
+  </tr>
+  <tr valign="top">
     <td align="center"><img src="icons/finalshell.exe.png" width="40" alt="FinalShell"><br><sub>FinalShell</sub></td>
     <td align="center"><img src="icons/xshell.exe.png" width="40" alt="Xshell"><br><sub>Xshell</sub></td>
     <td align="center"><img src="icons/mysqlworkbench.exe.png" width="40" alt="MySQL Workbench"><br><sub>MySQL Workbench</sub></td>
-    <td align="center"><img src="icons/bluestacks_x.png" width="40" alt="BlueStacks X"><br><sub>BlueStacks X</sub></td>
-    <td align="center"><img src="icons/cmd.exe.png" width="40" alt="CMD"><br><sub>CMD</sub></td>
-    <td align="center"><img src="icons/powershell.exe.png" width="40" alt="PowerShell"><br><sub>PowerShell</sub></td>
-    <td align="center"><img src="icons/cf.exe.png" width="40" alt="CF (穿越火线)"><br><sub>CF</sub></td>
-    <td align="center"><img src="icons/hyperdown.png" width="40" alt="HyperDown"><br><sub>HyperDown</sub></td>
     <td align="center"><img src="icons/mstsc.exe.png" width="40" alt="MSTSC (远程桌面)"><br><sub>MSTSC</sub></td>
+    <td align="center"><img src="icons/rclone-manager.png" width="40" alt="RClone Manager"><br><sub>RClone Manager</sub></td>
     <td align="center"><img src="icons/multilogin.exe.png" width="40" alt="Multilogin"><br><sub>Multilogin</sub></td>
+  </tr>
+  <tr valign="top">
+    <td align="center"><img src="icons/spotify.png" width="40" alt="Spotify"><br><sub>Spotify</sub></td>
+    <td align="center"><img src="icons/ytdlp-interface.png" width="40" alt="ytdlp-interface"><br><sub>ytdlp-interface</sub></td>
+    <td align="center"><img src="icons/hyperdown.png" width="40" alt="HyperDown"><br><sub>HyperDown</sub></td>
+    <td align="center"><img src="icons/bluestacks_x.png" width="40" alt="BlueStacks X"><br><sub>BlueStacks X</sub></td>
+    <td align="center"><img src="icons/cf.exe.png" width="40" alt="CF (穿越火线)"><br><sub>CF</sub></td>
+    <td align="center"><img src="icons/cainxy.svg" width="40" alt="CainXY"><br><sub>CainXY</sub></td>
   </tr>
 </table>
 
-> 理论上支持所有使用 Winsock 的 Windows 应用，以上为已测试和验证过的应用。
+> Ghost 可托管使用 Winsock 的 Windows 应用。添加应用后，请在应用内发起一次网络请求，按[验证步骤](https://ghostproxifier.com/docs-quickstart.html#verify)确认实际出口。
 
 ## 快速使用
 
