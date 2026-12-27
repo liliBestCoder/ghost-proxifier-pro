@@ -9,11 +9,23 @@
     <script>
         (function () {
             var QUEUE_KEY = 'ph_event_queue';
+            var MAX_QUEUE_SIZE = 20;
+            var MAX_QUEUE_RETRIES = 10;
+            var MAX_IP_LOOKUP_RETRIES = 3;
+
+            function isOffline() {
+                try {
+                    return typeof navigator !== 'undefined' && navigator.onLine === false;
+                } catch (e) {
+                    return false;
+                }
+            }
 
             function getQueue() {
                 try {
                     var data = localStorage.getItem(QUEUE_KEY);
-                    return data ? JSON.parse(data) : [];
+                    var parsed = data ? JSON.parse(data) : [];
+                    return Array.isArray(parsed) ? parsed : [];
                 } catch (e) {
                     return [];
                 }
@@ -21,7 +33,10 @@
 
             function saveQueue(queue) {
                 try {
-                    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+                    var capped = queue.length > MAX_QUEUE_SIZE
+                        ? queue.slice(queue.length - MAX_QUEUE_SIZE)
+                        : queue;
+                    localStorage.setItem(QUEUE_KEY, JSON.stringify(capped));
                 } catch (e) { }
             }
 
@@ -41,16 +56,19 @@
 
             var isFlushing = false;
             function flushQueue() {
-                if (isFlushing) return;
+                if (isFlushing || isOffline()) return;
                 var queue = getQueue();
                 if (!queue.length) return;
 
-                isFlushing = true;
-                var pendingItems = queue.filter(function (item) { return item.status === 'pending'; });
+                var pendingItems = queue.filter(function (item) {
+                    return item && item.status === 'pending';
+                });
                 if (!pendingItems.length) {
-                    isFlushing = false;
+                    saveQueue([]);
                     return;
                 }
+
+                isFlushing = true;
 
                 var promises = pendingItems.map(function (item) {
                     return fetch('https://t.ghostproxifier.com/capture/', {
@@ -59,33 +77,41 @@
                         body: JSON.stringify(item.payload)
                     }).then(function (res) {
                         if (res.ok) {
-                            item.status = 'sent';
-                            return item.id;
+                            return { id: item.id, sent: true, failed: false };
                         }
-                        item.retries = (item.retries || 0) + 1;
-                        return null;
+                        return { id: item.id, sent: false, failed: !isOffline() };
                     }).catch(function () {
-                        item.retries = (item.retries || 0) + 1;
-                        return null;
+                        return { id: item.id, sent: false, failed: !isOffline() };
                     });
                 });
 
-                Promise.all(promises).then(function (sentIds) {
+                Promise.all(promises).then(function (results) {
+                    var sentMap = {};
+                    var failedMap = {};
+                    for (var i = 0; i < results.length; i++) {
+                        var r = results[i];
+                        if (!r || !r.id) continue;
+                        if (r.sent) sentMap[r.id] = true;
+                        else if (r.failed) failedMap[r.id] = true;
+                    }
+
                     var currentQueue = getQueue();
-                    var remaining = currentQueue.filter(function (item) {
-                        var isSent = sentIds.indexOf(item.id) !== -1 || item.status === 'sent';
-                        var isTooManyRetries = (item.retries || 0) >= 10;
-                        return !isSent && !isTooManyRetries;
-                    });
+                    var remaining = [];
+                    for (var j = 0; j < currentQueue.length; j++) {
+                        var cur = currentQueue[j];
+                        if (!cur || cur.status === 'sent' || sentMap[cur.id]) continue;
+                        if (failedMap[cur.id]) {
+                            cur.retries = (cur.retries || 0) + 1;
+                        }
+                        if ((cur.retries || 0) >= MAX_QUEUE_RETRIES) continue;
+                        remaining.push(cur);
+                    }
                     saveQueue(remaining);
                     isFlushing = false;
                 }).catch(function () {
                     isFlushing = false;
                 });
             }
-
-            try { window.addEventListener('online', flushQueue); } catch (e) { }
-            setTimeout(flushQueue, 300);
 
             function getOrCreateGlobalVisitorId() {
                 var storageKey = 'global_visitor_id';
@@ -231,18 +257,54 @@
             }
 
             var lastPageviewDay = '';
+            var pendingPageviewDay = '';
+            var ipRetryDay = '';
+            var ipRetryCount = 0;
+
             function checkDailyPageview() {
                 var now = new Date();
                 var today = now.toDateString();
-                if (today === lastPageviewDay) return;
+                if (today === lastPageviewDay || today === pendingPageviewDay) return;
+                if (isOffline()) return;
 
-                // 先记录本地日期，避免 IP 查询未完成时重复触发。
-                lastPageviewDay = today;
+                if (ipRetryDay !== today) {
+                    ipRetryDay = today;
+                    ipRetryCount = 0;
+                }
+
+                // 仅标记当前日期探测进行中，避免 IP 查询未完成时重复触发；
+                // 休眠唤醒刚恢复网络但探测失败时先不锁死当天，待下次重试或 online 后补查。
+                pendingPageviewDay = today;
                 getRealIp(function (realIp) {
-                    sendPostHogEvent(realIp, now);
+                    if (pendingPageviewDay === today) {
+                        pendingPageviewDay = '';
+                    }
+                    if (today === lastPageviewDay) return;
+
+                    if (realIp) {
+                        lastPageviewDay = today;
+                        ipRetryCount = 0;
+                        sendPostHogEvent(realIp, now);
+                        return;
+                    }
+
+                    if (isOffline()) return;
+
+                    ipRetryCount += 1;
+                    if (ipRetryCount >= MAX_IP_LOOKUP_RETRIES) {
+                        lastPageviewDay = today;
+                        sendPostHogEvent('', now);
+                    }
                 });
             }
 
+            try {
+                window.addEventListener('online', function () {
+                    checkDailyPageview();
+                    flushQueue();
+                });
+            } catch (e) { }
+            setTimeout(flushQueue, 300);
             checkDailyPageview();
             setInterval(function () {
                 checkDailyPageview();
