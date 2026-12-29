@@ -348,6 +348,10 @@ This is usually caused by corrupted files in the software installation directory
 
 `create process error 5` is usually caused by Windows user permission constraints. Simply right-click the **Ghost Proxifier Pro shortcut** and select **"Run as Administrator"** to resolve it.
 
+**What if the Windows nonpaged pool keeps growing after ChatGPT / Codex starts?**
+
+Save your work and exit the affected instance. If you moved its profile, check whether the saved `--user-data-dir` and `CODEX_HOME` still point through a junction. For the packaged app, also check the corresponding directory under `LocalCache\Roaming`. Do not delete links or profile data. See the [Codex junction and NtFC troubleshooting guide (Chinese)](docs/codex-junction-nonpaged-pool.md).
+
 **How can I report an issue?**
 
 You can click **[Export Diagnostic Pack]** in the Settings page to generate a redacted diagnostic zip file, then send it via [GitHub Issues](https://github.com/liliBestCoder/ghost-proxifier-pro/issues) or community channels.

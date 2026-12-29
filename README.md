@@ -362,6 +362,10 @@ GhostProxifier 安全服务（`NT SERVICE\GhostProxifier`）是 1.3.0 引入的�
 
 出现 `create process error 5` 错误多半是因为 Windows 当前登录账户不在管理员组、缺乏某些底层 API 调用权限导致的。只需右键桌面或开始菜单中的 **Ghost Proxifier Pro 快捷方式**，选择 **“以管理员身份运行”** 重新启动软件即可。
 
+**启动 ChatGPT / Codex 后，Windows 非分页池持续增长怎么办？**
+
+先保存工作并正常退出受影响的实例。如果搬过账号数据，检查旧卡片的 `--user-data-dir` 和 `CODEX_HOME` 是否仍经过目录联接。打包版还要检查 `LocalCache\Roaming` 下的对应目录。请勿直接删除联接或数据。详见 [Codex 目录联接与 NtFC 排查指南](docs/codex-junction-nonpaged-pool.md)。
+
 **如何反馈问题？**
 
 您可以在软件的“设置”页面点击 **【导出排障包】** 生成脱敏诊断文件，然后通过 [GitHub Issue](https://github.com/liliBestCoder/ghost-proxifier-pro/issues) 或官方社群发给开发者排查。
