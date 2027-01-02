@@ -1,40 +1,10 @@
-/* 各版本广告页共用的 AI 小店卡片 */
+/* 与其余轮播项共享 .ad-card 的透明背景，让客户端侧栏透过 iframe。 */
 :root {
-    --shop-ink: #192945;
-    --shop-accent: #215bbe;
-    --shop-muted: #516782;
-    --shop-line: #cedeef;
-    --shop-edge: #bed3f1;
-    --shop-surface: linear-gradient(125deg, #fdfefe, #eaf3ff);
-    --shop-quota: #a54808;
-    --shop-tint: #ffebd4;
-    --shop-ticket: #fff;
-    --shop-dash: #9ebfe9;
+    --shop-line: rgba(125, 151, 182, .32);
+    --shop-accent: color-mix(in srgb, var(--ACCENT-BLUE) 80%, #063575);
+    --shop-muted: color-mix(in srgb, var(--TEXT-MUTED) 80%, #334e6e);
     --shop-footer: 33px;
     --shop-control: 22px;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --shop-ink: #f4f7ff;
-        --shop-accent: #83bcff;
-        --shop-muted: #adc2dd;
-        --shop-line: #354e69;
-        --shop-edge: #314f76;
-        --shop-surface: linear-gradient(125deg, #1d3049, #142132);
-        --shop-quota: #ffcb88;
-        --shop-tint: #483526;
-        --shop-ticket: #122238;
-        --shop-dash: #416697;
-    }
-}
-
-.ad-container:has(.shop-card.active) .ad-header-title {
-    color: var(--shop-muted);
-}
-
-.ad-container:has(.shop-card.active) .ad-badge {
-    color: var(--shop-accent);
 }
 
 .ad-card.shop-card {
@@ -43,16 +13,9 @@
     --ticket-gap: 5px;
     --top: 7px;
     padding: 0;
-    background: var(--shop-surface);
-    border-color: var(--shop-edge);
-    box-shadow: 0 3px 9px #1324410b;
-    color: var(--shop-ink);
     font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
     white-space: nowrap;
-    animation: none;
 }
-
-.shop-card:hover { transform: none; }
 
 .shop-link {
     position: absolute;
@@ -81,6 +44,11 @@
     align-items: center;
 }
 
+.shop-title, .shop-offer {
+    color: white;
+    text-shadow: 0 1px 3px rgba(12, 26, 46, .75), 0 0 8px rgba(12, 26, 46, .3);
+}
+
 .shop-title {
     gap: 5px;
     font-size: 16px;
@@ -92,12 +60,13 @@
     font-size: 11px;
     font-weight: 600;
     color: var(--shop-accent);
+    text-shadow: none;
 }
 
 .shop-title svg {
     width: 18px;
     height: 18px;
-    color: var(--shop-accent);
+    color: var(--ACCENT-BLUE);
 }
 
 .shop-products {
@@ -106,7 +75,7 @@
     list-style: none;
     font-size: 11.5px;
     line-height: 1.31;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--shop-muted);
 }
 
@@ -137,11 +106,13 @@
 .shop-offer strong {
     font-weight: inherit;
     color: var(--shop-accent);
+    text-shadow: none;
 }
 
 .shop-quota {
-    background: var(--shop-tint);
-    color: var(--shop-quota);
+    background: rgba(242, 157, 50, .14);
+    color: #c87b1d;
+    text-shadow: none;
     font-size: 11px;
     padding: 0 6px;
     border-radius: 5px;
@@ -154,8 +125,8 @@
     bottom: var(--shop-footer);
     height: var(--ticket-height);
     justify-content: space-evenly;
-    background: var(--shop-ticket);
-    border: 1px dashed var(--shop-dash);
+    background: rgba(88, 166, 255, .04);
+    border: 1px dashed rgba(88, 166, 255, .5);
     border-radius: 7px;
     font: 600 11px "Microsoft YaHei", sans-serif;
     cursor: pointer;
@@ -169,7 +140,7 @@
     display: block;
     d: path("M4 12l5 5L20 6");
 }
-.shop-coupon:hover { border-color: var(--shop-accent); }
+.shop-coupon:hover { border-color: var(--ACCENT-BLUE); }
 .shop-coupon:active { transform: scale(.98); }
 .shop-coupon b {
     font: 700 clamp(12px, 8vw, 16px) Consolas, monospace;
@@ -196,11 +167,6 @@
 .shop-card.active ~ .slider-controls .slider-page {
     width: min(11vw, 22px);
     height: var(--shop-control);
-    color: var(--shop-muted);
-}
-
-.shop-card.active ~ .slider-controls .slider-page:is(:hover, [aria-current="true"]) {
-    color: var(--shop-accent);
 }
 
 @media (max-width: 194px) {
