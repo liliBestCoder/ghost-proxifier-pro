@@ -1,0 +1,250 @@
+/* 各版本广告页共用的 AI 小店卡片 */
+:root {
+    --shop-ink: #192945;
+    --shop-accent: #215bbe;
+    --shop-muted: #516782;
+    --shop-line: #cedeef;
+    --shop-edge: #bed3f1;
+    --shop-surface: linear-gradient(125deg, #fdfefe, #eaf3ff);
+    --shop-quota: #a54808;
+    --shop-tint: #ffebd4;
+    --shop-ticket: #fff;
+    --shop-dash: #9ebfe9;
+    --shop-footer: 33px;
+    --shop-control: 22px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --shop-ink: #f4f7ff;
+        --shop-accent: #83bcff;
+        --shop-muted: #adc2dd;
+        --shop-line: #354e69;
+        --shop-edge: #314f76;
+        --shop-surface: linear-gradient(125deg, #1d3049, #142132);
+        --shop-quota: #ffcb88;
+        --shop-tint: #483526;
+        --shop-ticket: #122238;
+        --shop-dash: #416697;
+    }
+}
+
+.ad-container:has(.shop-card.active) .ad-header-title {
+    color: var(--shop-muted);
+}
+
+.ad-container:has(.shop-card.active) .ad-badge {
+    color: var(--shop-accent);
+}
+
+.ad-card.shop-card {
+    --pad: 11px;
+    --ticket-height: 30px;
+    --ticket-gap: 5px;
+    --top: 7px;
+    padding: 0;
+    background: var(--shop-surface);
+    border-color: var(--shop-edge);
+    box-shadow: 0 3px 9px #1324410b;
+    color: var(--shop-ink);
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    white-space: nowrap;
+    animation: none;
+}
+
+.shop-card:hover { transform: none; }
+
+.shop-link {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--top) var(--pad) calc(var(--shop-footer) + var(--ticket-height) + var(--ticket-gap));
+    color: inherit;
+    text-decoration: none;
+}
+
+.shop-card svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+}
+
+.shop-title, .shop-offer, .shop-cta, .shop-coupon, .shop-sms {
+    display: flex;
+    align-items: center;
+}
+
+.shop-title {
+    gap: 5px;
+    font-size: 16px;
+    line-height: 21px;
+}
+
+.shop-title small {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--shop-accent);
+}
+
+.shop-title svg {
+    width: 18px;
+    height: 18px;
+    color: var(--shop-accent);
+}
+
+.shop-products {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    list-style: none;
+    font-size: 11.5px;
+    line-height: 1.31;
+    font-weight: 500;
+    color: var(--shop-muted);
+}
+
+.shop-products li:nth-child(even) {
+    border-left: 1px solid var(--shop-line);
+    padding-left: 6vw;
+}
+
+.shop-sms {
+    grid-column: 1 / -1;
+    gap: 8px;
+}
+
+.shop-sms::before, .shop-sms::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--shop-line);
+}
+
+.shop-offer {
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 20px;
+}
+
+.shop-offer strong {
+    font-weight: inherit;
+    color: var(--shop-accent);
+}
+
+.shop-quota {
+    background: var(--shop-tint);
+    color: var(--shop-quota);
+    font-size: 11px;
+    padding: 0 6px;
+    border-radius: 5px;
+}
+
+.shop-coupon {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: var(--shop-footer);
+    height: var(--ticket-height);
+    justify-content: space-evenly;
+    background: var(--shop-ticket);
+    border: 1px dashed var(--shop-dash);
+    border-radius: 7px;
+    font: 600 11px "Microsoft YaHei", sans-serif;
+    cursor: pointer;
+    color: var(--shop-accent);
+}
+
+.shop-coupon span { color: var(--shop-muted); }
+.shop-coupon[data-state="manual"] svg { display: none; }
+.shop-coupon[data-state="copied"] svg > * { display: none; }
+.shop-coupon[data-state="copied"] svg path:last-child {
+    display: block;
+    d: path("M4 12l5 5L20 6");
+}
+.shop-coupon:hover { border-color: var(--shop-accent); }
+.shop-coupon:active { transform: scale(.98); }
+.shop-coupon b {
+    font: 700 clamp(12px, 8vw, 16px) Consolas, monospace;
+    letter-spacing: .3px;
+    user-select: all;
+}
+
+.shop-cta, .shop-card.active ~ .slider-controls {
+    position: absolute;
+    bottom: 6px;
+}
+
+.shop-cta {
+    height: var(--shop-control);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--shop-accent);
+    gap: 4px;
+}
+
+.shop-cta svg { width: 15px; transition: transform .15s; }
+.shop-link:hover .shop-cta svg { transform: translateX(3px); }
+.shop-card.active ~ .slider-controls { right: 7px; gap: 1px; }
+.shop-card.active ~ .slider-controls .slider-page {
+    width: min(11vw, 22px);
+    height: var(--shop-control);
+    color: var(--shop-muted);
+}
+
+.shop-card.active ~ .slider-controls .slider-page:is(:hover, [aria-current="true"]) {
+    color: var(--shop-accent);
+}
+
+@media (max-width: 194px) {
+    .ad-card.shop-card { --pad: 8px; }
+    .shop-title { font-size: 14px; }
+    .shop-title small, .shop-coupon { font-size: 10px; }
+    .shop-quota { font-size: 10px; padding: 0 3px; }
+    .shop-offer { font-size: 11.5px; }
+    .shop-coupon b { letter-spacing: 0; }
+}
+
+@media (max-height: 188px) {
+    :root { --shop-footer: 28px; }
+    .ad-card.shop-card { --top: 5px; --ticket-height: 26px; --ticket-gap: 4px; }
+    .shop-products { font-size: 11px; line-height: 1.25; }
+    .shop-title, .shop-offer { line-height: 18px; }
+    .shop-cta, .shop-card.active ~ .slider-controls { bottom: 3px; }
+}
+
+@media (max-height: 173px) {
+    :root { --shop-footer: 24px; --shop-control: 19px; }
+    .ad-card.shop-card { --top: 4px; --ticket-height: 22px; --ticket-gap: 3px; }
+    .shop-title { font-size: 14px; }
+    .shop-title svg { width: 16px; height: 16px; }
+    .shop-title, .shop-offer { line-height: 15px; }
+    .shop-products { font-size: 10.5px; line-height: 1.17; }
+    .shop-cta, .shop-card.active ~ .slider-controls { bottom: 2px; }
+}
+
+@media (max-height: 154px) {
+    .ad-container:has(.shop-card.active) .ad-header-title { margin-bottom: 5px; }
+}
+
+@media (max-height: 146px) {
+    .ad-container:has(.shop-card.active) .ad-header-title {
+        line-height: 13px;
+        margin-bottom: 2px;
+    }
+    .ad-card.shop-card { --top: 2px; --ticket-gap: 2px; }
+}
+
+@media (max-width: 164px) {
+    .ad-card.shop-card { --pad: 5px; }
+    .shop-products { font-size: 10.5px; }
+    .shop-products li:nth-child(even) { padding-left: 4vw; }
+    .shop-offer { font-size: 11px; }
+}

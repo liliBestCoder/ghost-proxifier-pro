@@ -444,27 +444,6 @@
             margin-top: 12px;
         }
 
-        .shop-card {
-            justify-content: center;
-        }
-
-        .shop-card .ad-title {
-            margin-block: 0;
-        }
-
-        .shop-subtitle {
-            display: block;
-            margin-top: 4px;
-            color: #397bc5;
-            font-size: 0.8em;
-            letter-spacing: 0;
-            text-shadow: none;
-        }
-
-        .shop-card .ad-footer {
-            margin-top: 16px;
-        }
-
         .ad-icon-wrapper {
             width: 28px;
             height: 28px;
@@ -577,8 +556,7 @@
                 line-height: 1.2;
             }
 
-            .ad-footer,
-            .shop-card .ad-footer {
+            .ad-footer {
                 margin-top: 6px;
             }
 
@@ -591,6 +569,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="ad-shop.css">
+    <script defer src="ad-shop.js"></script>
 </head>
 
 <body>
@@ -601,16 +581,39 @@
             <span>我是一个广告</span>
         </div>
         <div class="ad-slider">
-            <!-- 广告位 1 (我的小店) -->
-            <a href="https://wzyp.cn/shop/C3C5NVNK" target="_blank" class="ad-card shop-card active">
-                <h2 class="ad-title">我的小店<span class="shop-subtitle">AI 会员与账号</span></h2>
-                <div class="ad-footer">
-                    <div class="ad-icon-wrapper">
-                        <i class="fas fa-store" aria-hidden="true"></i>
+            <!-- 广告位 1 (AI 小店) -->
+            <article class="ad-card shop-card active">
+                <a class="shop-link" href="https://wzyp.cn/shop/C3C5NVNK" target="_blank" rel="noopener noreferrer">
+                    <h2 class="shop-title">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Zm6 0 1-6m5 6-1-6M5 13v7h14v-7m-9 7v-4h4v4"/>
+                        </svg>
+                        AI 小店<small>AI 会员与账号</small>
+                    </h2>
+                    <ul class="shop-products">
+                        <li>GPT 成品号</li>
+                        <li>GPT 代充</li>
+                        <li>Muse 成品号</li>
+                        <li>Gemini 代充</li>
+                        <li class="shop-sms">各种接码</li>
+                    </ul>
+                    <div class="shop-offer">
+                        <span>GPT 代充<strong>成本价</strong></span>
+                        <span class="shop-quota">每日限 5 名</span>
                     </div>
-                    <p class="ad-desc">Codex Plus 卡密<br>成品号·谷歌接码</p>
-                </div>
-            </a>
+                    <span class="shop-cta">进店下单
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+                    </span>
+                </a>
+                <button type="button" class="shop-coupon" title="点击复制优惠码">
+                    <span aria-live="polite">优惠码</span>
+                    <b>8303815503</b>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <rect x="8" y="8" width="12" height="13" rx="2"/>
+                        <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/>
+                    </svg>
+                </button>
+            </article>
             <!-- 广告位 2 (版本更新) -->
             <a href="https://github.com/liliBestCoder/ghost-proxifier-pro/releases/tag/v1.2.2" target="_blank" class="ad-card">
                 <span class="sponsored-badge"
